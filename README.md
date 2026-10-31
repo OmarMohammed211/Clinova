@@ -18,10 +18,13 @@ The server exposes only `GET /health`. `PORT` and `HOST` are optional; see `.env
 
 ## What's included
 
-- `src/calculations/renal.js`: standalone adult Cockcroft–Gault and CKD-EPI 2021 estimates with explicit inputs and limitations.
-- `src/integrations/rxnorm.js`: candidate lookup, requiring human confirmation. Not connected to the server.
+- `src/calculations/patient-renal.js`: deterministic adult IBW, adjusted weight and renal estimates with explicit clinician-selected inputs and safety checks.
+- `src/patient/extraction.js`: multi-message, evidence-linked AI extraction validation. The optional OpenAI adapter is not connected to the server. See [patient engine documentation](docs/patient-engine.md).
+- `src/integrations/rxnorm-service.js`: exact and ambiguity-aware RxNorm normalization, batch support, caching and retries. Not connected to the server; see [RxNorm documentation](docs/rxnorm.md). The legacy candidate lookup remains in `rxnorm.js`.
+- `src/integrations/labels/`: candidate-only OpenFDA/DailyMed retrieval; see [label retrieval](docs/drug-label-retrieval.md).
+- `src/interactions/engine.js`: pair engine without a configured interaction data source; see [interaction limitations](docs/interactions.md).
 - `src/safety/response.js`: fail-closed patient-specific dose gate.
-- `supabase/migrations/`: clinical database, provenance, role-specific RLS, confirmation and audit migrations. They are **not applied** to a Supabase instance.
+- `supabase/migrations/`: clinical database, provenance, role-specific RLS, confirmation and audit migrations. They are applied only when a project operator runs the migration commands.
 - `supabase/seed.sql`: clearly labeled synthetic development-only placeholders.
 - `src/db/supabase.js`: user-scoped PostgREST utilities; not connected to the health server.
 - [Database architecture](docs/database.md) and [migration setup](docs/supabase-setup.md).

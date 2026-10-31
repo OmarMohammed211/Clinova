@@ -25,16 +25,23 @@ function rounded(value) {
   return result;
 }
 
-export function cockcroftGault(input) {
+export function cockcroftGaultUnrounded(input) {
   validateCommon(input, 140);
   const { age_years, equation_sex, serum_creatinine_mg_dl, weight_for_cg_kg, weight_basis } = input;
   if (!Number.isFinite(weight_for_cg_kg) || weight_for_cg_kg <= 0) throw new InputError('weight_for_cg_kg must be a positive number');
   if (!['actual', 'ideal', 'adjusted', 'other_clinician_selected'].includes(weight_basis)) throw new InputError('weight_basis must be explicitly selected');
   const value = ((140 - age_years) * weight_for_cg_kg / (72 * serum_creatinine_mg_dl)) * (equation_sex === 'female' ? 0.85 : 1);
+  if (!Number.isFinite(value) || value <= 0) throw new InputError('Inputs cannot produce a valid estimate');
+  return value;
+}
+
+export function cockcroftGault(input) {
+  const value = cockcroftGaultUnrounded(input);
+  const { age_years, equation_sex, serum_creatinine_mg_dl, weight_for_cg_kg, weight_basis } = input;
   return { method: 'Cockcroft-Gault', value: rounded(value), unit: 'mL/min', inputs: { age_years, equation_sex, serum_creatinine_mg_dl, weight_for_cg_kg, weight_basis }, limitations: 'Estimate only; the clinician must assess applicability, including kidney function stability and weight selection. Not a dose recommendation.' };
 }
 
-export function ckdEpi2021(input) {
+export function ckdEpi2021Unrounded(input) {
   validateCommon(input);
   const { age_years, equation_sex, serum_creatinine_mg_dl } = input;
   const female = equation_sex === 'female';
@@ -42,6 +49,13 @@ export function ckdEpi2021(input) {
   const alpha = female ? -0.241 : -0.302;
   const ratio = serum_creatinine_mg_dl / k;
   const value = 142 * Math.pow(Math.min(ratio, 1), alpha) * Math.pow(Math.max(ratio, 1), -1.2) * Math.pow(0.9938, age_years) * (female ? 1.012 : 1);
+  if (!Number.isFinite(value) || value <= 0) throw new InputError('Inputs cannot produce a valid estimate');
+  return value;
+}
+
+export function ckdEpi2021(input) {
+  const value = ckdEpi2021Unrounded(input);
+  const { age_years, equation_sex, serum_creatinine_mg_dl } = input;
   return { method: 'CKD-EPI 2021 creatinine', value: rounded(value), unit: 'mL/min/1.73 m²', inputs: { age_years, equation_sex, serum_creatinine_mg_dl }, limitations: 'Adult indexed estimate only; clinician must assess applicability. Not interchangeable with Cockcroft-Gault for dosing and not a dose recommendation.' };
 }
 

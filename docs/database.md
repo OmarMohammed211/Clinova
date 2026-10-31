@@ -1,6 +1,6 @@
 # Database architecture and operations
 
-**Status:** migrations and utilities are implemented, not deployed. The schema has not been tested against an actual Supabase project. The software remains unvalidated for clinical use. Do not use real patient data until clinical, privacy, security, retention and operational reviews are complete.
+**Status:** migrations and utilities are implemented. The user reported applying the first two migrations to a development Supabase project; live authorization and application integration have not been validated. The software remains unvalidated for clinical use. Do not use real patient data until clinical, privacy, security, retention and operational reviews are complete.
 
 ## Migration order
 
@@ -18,7 +18,7 @@
 
 A verified record is immutable. To change it, insert a new draft version and have a pharmacist explicitly confirm that version. The schema permits multiple verified versions and does not automatically determine which is current, safe or applicable. Consumers must not select the highest version, merge records, or display a verification badge as an endorsement for unrelated product/indication/source content without an explicitly designed applicability and supersession policy. Source snapshots added later are not retroactively part of a previous confirmation.
 
-`vector` is installed in the `extensions` schema when possible. There are no embeddings, models, vector indexes or retrieval pipeline yet. Future embeddings should reference source-specific passages and inherit their access controls and provenance.
+`vector` is installed in the `extensions` schema when possible. There are no embeddings, models, vector indexes or retrieval pipeline yet. Future embeddings should reference source-specific passages and inherit their access controls, provenance and licensing requirements. Structured drug records and source passages must be retrieved together. Exact SQL lookups and deterministic rules remain authoritative for applicable renal cutoffs and interaction pairs; vector search only finds additional candidate passages and must never decide a dose, grade, verification status or absence of an interaction. See [architecture](architecture.md).
 
 ## Roles, access and trust boundaries
 
