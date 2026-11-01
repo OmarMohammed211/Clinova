@@ -25,7 +25,7 @@ export function createOpenFDAService({ http, apiKey = process.env.OPENFDA_API_KE
         }
         return { source: 'openFDA', set_ids: identifiers, product_id: typeof row.id === 'string' ? row.id : null,
           version: row.version ?? null, effective_time: typeof row.effective_time === 'string' ? row.effective_time : null,
-          routes: route, generic_names: generic, brand_names: brand, rxcuis: rx, manufacturer_names: textArray(openfda.manufacturer_name), product_ndcs: textArray(openfda.product_ndc),
+          routes: route, generic_names: generic, brand_names: brand, rxcuis: rx, product_attributes: { ingredients: textArray(openfda.substance_name) }, manufacturer_names: textArray(openfda.manufacturer_name), product_ndcs: textArray(openfda.product_ndc),
           sections: outputSections, raw_label: row, source_url: 'https://open.fda.gov/apis/drug/label/',
           record_source_url: validId(row.id) ? `https://api.fda.gov/drug/label.json?search=id%3A%22${validId(row.id)}%22` : null };
       });

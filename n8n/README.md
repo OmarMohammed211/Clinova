@@ -1,7 +1,7 @@
-# n8n workflow plan
+# n8n: Phase 1 safety integration
 
-No executable workflow is supplied yet. Do not import the attached blueprint as a clinical workflow: it assumes missing parameters and automatically verifies comments.
+`clinova-workflow.json` is an **inactive, synthetic-only prototype**. It sends authorized private-message envelopes to the separate safety API, then sends only a restricted unavailable, clarification or confirmation status. Clinical recommendations are disabled. It has not been tested in an actual n8n runtime or with live Telegram.
 
-n8n is an orchestration layer only. Calculations, RxNorm integration, authorization and database operations, evidence matching, and clinical safety rules belong in reusable, independently tested services. Do not duplicate those decisions in n8n expressions or prompts.
+The workflow has no embedded renal, RxNorm, label-matching or clinical decision logic. `build/generator.mjs` rebuilds the export. The older `s06`, `s07`, `s12`, `s19`, `s20` and other legacy snippets remain for historical tests but are not in the exported graph. Do not use them as an alternative clinical pathway.
 
-Planned flow: authenticated Telegram webhook → validated intake and deduplication → clarify missing patient/drug details → service-based evidence retrieval and deterministic processing → safety gate → sourced response. A separate authorized review flow must show an exact immutable draft and require explicit pharmacist confirmation before publication. Workflow exports must not contain credentials; errors and execution data must not leak patient data. This design requires privacy and security review before patient use.
+See [Phase 1 integration](../docs/phase1-integration.md) for the architecture, API contract, commands, test results, and remaining work. Do not enter real patient data or activate clinical processing until privacy, security and clinical validation are complete. An existing imported workflow is not changed by this repository update.

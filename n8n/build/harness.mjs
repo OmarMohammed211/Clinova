@@ -771,11 +771,11 @@ await t2('reply builders s02/s04/s37/s38/s39/s40/s41/s42', async () => {
   ok(String(sim.rows.get('r02')[0].json.reply_html).indexOf('reply_html') < 0, 'sanity');
 
   await sim.run('s04_command_reply', [{ json: { command: '/start' } }], 'r04a');
-  ok(sim.rows.get('r04a')[0].json.reply_html.indexOf('Clinical Pharmacy Reference Bot') >= 0, 'start text');
+  ok(sim.rows.get('r04a')[0].json.reply_html.includes('temporarily unavailable'), 'start safety hold');
   await sim.run('s04_command_reply', [{ json: { command: '/help' } }], 'r04b');
-  ok(sim.rows.get('r04b')[0].json.reply_html.indexOf('Clinova help') >= 0, 'help text');
+  ok(sim.rows.get('r04b')[0].json.reply_html.includes('temporarily unavailable'), 'help safety hold');
   await sim.run('s04_command_reply', [{ json: { command: '/bogus' } }], 'r04c');
-  ok(sim.rows.get('r04c')[0].json.reply_html.indexOf('Unknown command') >= 0, 'unknown cmd');
+  ok(sim.rows.get('r04c')[0].json.reply_html.includes('temporarily unavailable'), 'unknown command safety hold');
 
   await sim.run('s37_clarification', [{ json: { intent: 'unsupported', missing_critical_info: [], patient_validation: {}, router_raw_error: '', pharmacist_correction_text: '' } }], 'r37a');
   ok(sim.rows.get('r37a')[0].json.reply_html.indexOf('Send a clinical question') >= 0, 'unsupported clarifies');

@@ -1,3 +1,5 @@
+> **Current Phase 1 status:** The inactive workflow now calls the synthetic-only safety API and sends only restricted status text. Clinical recommendations remain disabled. Legacy clinical/review/voice nodes are absent from the current export; their historical snippets and documentation below are not deployment guidance. No actual n8n runtime or live integration has been verified. See `docs/phase1-integration.md`.
+
 # Clinova Workflow — Testing Reference
 
 ## 1. What has already been verified (automated, offline)

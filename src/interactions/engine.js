@@ -6,6 +6,7 @@ function medication(drug) {
   if (!drug || typeof drug !== 'object' || Array.isArray(drug) || drug.status !== 'normalized' || typeof drug.rxcui !== 'string' || !RXCUI.test(drug.rxcui) || typeof drug.normalized_name !== 'string' || !drug.normalized_name.trim() || drug.normalized_name.length > 200) throw new TypeError('All medications must have a normalized RxNorm identity');
   if (drug.ingredients !== undefined && (!Array.isArray(drug.ingredients) || drug.ingredients.some(i => !i || typeof i.rxcui !== 'string' || !RXCUI.test(i.rxcui) || typeof i.name !== 'string' || !i.name.trim()))) throw new TypeError('Invalid ingredient identities');
   const ingredients = (drug.ingredients ?? []).map(i => ({ rxcui: i.rxcui, name: i.name }));
+  if ((drug.is_combination === true || drug.term_type === 'MIN') && (ingredients.length < 2 || new Set(ingredients.map(i => i.rxcui)).size !== ingredients.length)) throw new TypeError('Combination product requires at least two distinct ingredient identities');
   return { rxcui: drug.rxcui, name: drug.normalized_name, ingredients };
 }
 function provenance(value) {

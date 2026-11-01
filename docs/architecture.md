@@ -1,5 +1,7 @@
 # Architecture and delivery status
 
+> The separate synthetic-only Phase 1 safety API and inactive n8n integration are described in [Phase 1 integration](phase1-integration.md). The historical foundation summary below predates that prototype. No clinical recommendation path is enabled.
+
 ## Implemented foundation
 
 - Health-only Node.js service; it exposes no clinical, Telegram or webhook endpoints. The research-only orchestrator combines standalone RxNorm, labeling and interaction components, but is not connected to the HTTP service or a clinical workflow.

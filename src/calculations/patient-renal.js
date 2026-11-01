@@ -26,6 +26,15 @@ export function calculatePatientRenal(patient, options = {}) {
   positive(age_years, 'age_years', true); positive(weight_kg, 'weight_kg'); positive(height_cm, 'height_cm'); positive(body_surface_area_m2, 'body_surface_area_m2');
   if (present(scr) && (typeof scr !== 'object' || Array.isArray(scr))) throw new InputError('scr must be an object');
   if (scr) { positive(scr.value, 'scr.value'); checkEnum(scr.unit, ['mg/dL', 'umol/L', 'µmol/L', 'μmol/L'], 'scr.unit'); }
+  // Conservative input-error guardrails, not clinical normal ranges. Extreme
+  // values require separate review rather than producing misleading estimates.
+  if (present(weight_kg) && (weight_kg < 10 || weight_kg > 500)) throw new InputError('weight_kg exceeds supported range');
+  if (present(height_cm) && (height_cm < 50 || height_cm > 250)) throw new InputError('height_cm exceeds supported range');
+  if (present(body_surface_area_m2) && (body_surface_area_m2 < 0.3 || body_surface_area_m2 > 5)) throw new InputError('body_surface_area_m2 exceeds supported range');
+  if (scr && present(scr.value) && scr.unit) {
+    const mgdl = scr.unit === 'mg/dL' ? scr.value : scr.value / 88.4;
+    if (mgdl < 0.05 || mgdl > 30) throw new InputError('scr exceeds supported range; review value and unit');
+  }
   checkEnum(equation_sex, ['male', 'female'], 'equation_sex');
   checkEnum(pregnancy_status, ['pregnant', 'not_pregnant', 'unknown'], 'pregnancy_status');
   checkEnum(renal_function_stability, ['stable', 'unstable', 'non_steady_state', 'unknown'], 'renal_function_stability');
@@ -36,6 +45,7 @@ export function calculatePatientRenal(patient, options = {}) {
     checkEnum(weight_policy.method, ['actual', 'ideal', 'adjusted', 'clinician_selected'], 'weight_policy.method');
     if (present(weight_policy.reason) && (typeof weight_policy.reason !== 'string' || !weight_policy.reason.trim() || weight_policy.reason.length > 500)) throw new InputError('weight_policy.reason must be a non-empty string');
     positive(weight_policy.selected_weight_kg, 'weight_policy.selected_weight_kg');
+    if (present(weight_policy.selected_weight_kg) && (weight_policy.selected_weight_kg < 10 || weight_policy.selected_weight_kg > 500)) throw new InputError('selected_weight_kg exceeds supported range');
     if (present(weight_policy.selected_weight_kg) && weight_policy.method !== 'clinician_selected') throw new InputError('selected_weight_kg is only allowed with clinician_selected');
   }
   const result = { calculation_status: 'incomplete', ibw_kg: null, adj_bw_kg: null, dosing_weight_kg: null,
