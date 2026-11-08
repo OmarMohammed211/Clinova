@@ -1,14 +1,16 @@
 # Phase 1 safety integration — synthetic data only
 
-**Clinical recommendations remain disabled.** The workflow export is inactive. This prototype has not been run inside n8n, tested with Telegram, integrated with the actual Supabase project, or clinically/security validated. Do not send real patient information. Existing imported workflow copies do not change when this repository changes.
+**Clinical recommendations remain disabled.** The checked-in export is now an inactive **seven-node signed Stage 1 foundation**. The backend requires direct-Postgres readiness, but cases and replay state remain in memory. The explicit local SQL suite passed 1/1 on PostgreSQL 17.11 and operator negatives passed 15/15; the operator accepted Stage 1 on 2026-11-08, with signed Cloud delivery operator-reported. See the [runbook](phase1.5-stage1-runbook.md) and [verification record](phase1.5-stage1-verification.md). The November 4 local/Cloud results below are historical **unsigned Phase 1** evidence, not signing/Postgres verification. Do not send real patient information. Existing imported workflow copies do not change when this repository changes.
 
 ## Architecture
 
 ```text
 Telegram private message (allowlisted user)
    → n8n: decode, deduplicate and check private sender
-   → n8n: authenticated HTTP request, no clinical computation
-   → Phase 1 safety API (validation + case ownership + revision checks)
+   → n8n: Crypto v2 signs exact actor/message/time/text using a Crypto credential
+   → n8n: HTTP Bearer + five assertion headers, no automatic retry
+   → safety API (assertion/replay verification + allowlist + exact-true DB readiness)
+        ├→ private direct-Postgres catalog/privilege foundation; no case writes
         ├→ case-session + deterministic structured observations
         ├→ RxNorm normalization → medication research
         │     ├→ OpenFDA / DailyMed product matching (candidate only)
@@ -22,13 +24,14 @@ Invalid sender / API error / malformed service response
    → same restricted renderer → safety-hold notice
 ```
 
-All checked-in workflow paths to the sole Telegram send node pass through `Render Restricted Status`. A graph test verifies this for the generated JSON, and snippet tests demonstrate that raw/AI prose is not rendered. This is a **static and simulated check**, not proof of n8n runtime or of any previously imported workflow. The API itself returns deterministic renal estimate data to an authenticated service caller for synthetic integration testing; the current n8n renderer intentionally withholds the numbers. It never returns a dose or preparation recommendation.
+All checked-in paths to the sole Telegram send pass through `Render Restricted Status`; every admitted HTTP path first passes the signer. Signer failure stops before HTTP. Graph/snippet tests do not execute live n8n Crypto. Historical runtime delivery results are retained below. The API still returns deterministic renal estimates to an authenticated service caller for synthetic integration testing; the unchanged renderer withholds the numbers. It never returns a dose or preparation recommendation.
 
 ## Node-to-service mapping and removed paths
 
-| Legacy workflow nodes | Current implementation |
+| Current / legacy workflow responsibility | Current implementation |
 |---|---|
 | Decode Incoming Update | n8n transport-only `s01_route_incoming.js`, plus private-user condition and backend allowlist. |
+| Sign Actor Assertion (new Stage 1 node) | Crypto v2 HMAC-SHA256 with a `crypto.hmacSecret` credential; the decoder constructs canonical input but never reads the key or signs. |
 | AI Router & Extractor / Validate Patient Information | `src/api/structured-intake.js` and existing patient observation/session validation. No AI extraction is enabled. |
 | RxNorm Normalizer / identity gate | `src/integrations/rxnorm-service.js` and `src/research/medication-research.js`. |
 | Renal Function Assessment | `src/calculations/patient-renal.js`; method/sex/confirmation are explicit. |
@@ -37,22 +40,28 @@ All checked-in workflow paths to the sole Telegram send node pass through `Rende
 | Clinical Decision Agent / Assemble Final Response | `src/safety/assessment.js`, `src/safety/response.js`, and transport-only `s43_restricted_status.js`. No model output is rendered. |
 | Feedback, approval, curator, logging, voice | Not connected in this Phase 1 export; preserved legacy snippets are not embedded. No governance changes or publication calls were made. |
 
-`n8n/build/generator.mjs` rebuilds the current six-node workflow, not the old 130-node export. The `s06`, `s07`, `s12`, `s19`, `s20`, etc. legacy snippets are still stored for historical reference and offline tests but have **no nodes in the generated workflow**. They are not safe alternatives.
+`n8n/build/generator.mjs` rebuilds the current seven-node workflow, not the old full-assistant export. The `s06`, `s07`, `s12`, `s19`, `s20`, etc. legacy snippets are still stored for historical reference and offline tests but have **no nodes in the generated workflow**. They are not safe alternatives.
+
+The IF v2 gate requires its filter object at `parameters.conditions`, containing `options`, `conditions` and `combinator`, with `singleValue: true`. Stage 1 additionally requires `actor_assertion_ready === true`: only original explicit private text, safe canonical IDs, an allowed sender and well-formed Unicode within 1,000 JavaScript code units may reach signing. Denied/group/mismatched/voice/callback/edited/channel/caption-only inputs cannot reach HTTP. Decoder static-data dedupe remains a first filter, not durable replay protection.
 
 ## Backend API contract
 
-Implementation: `src/api/server.js` and `src/api/workflow-service.js`. Node 20+; no new dependency. Run the existing health-only service with `npm start`, or the separate synthetic-only prototype with `npm run start:safety` after setting protected configuration. Nothing in this change deploys or activates it. The default backend adapters make external RxNorm/OpenFDA/DailyMed requests for submitted medication names; the test suite injects mocks. Do not submit real patient or medication data.
+Implementation: `src/api/runtime.js` composes the server/service, assertion verifier/replay guard and private `pg` foundation. Node 20+; `pg` is the only new runtime dependency. `npm start` remains health-only; deploy the synthetic prototype only through `npm run start:safety` with protected configuration and verified runtime-role readiness. The historical tunnel/wrapper is not a Stage 1 deployment or unsigned compatibility path. The default research adapters can make external RxNorm/OpenFDA/DailyMed requests for medication names; tests inject mocks. Do not submit real patient or medication data.
 
 Configuration:
 
 - `CLINOVA_SAFETY_API_TOKEN`: shared secret of at least 32 bytes; supply via protected secret storage, never the repository or chat.
 - `CLINOVA_SAFETY_ALLOWED_USER_IDS`: comma-separated Telegram user IDs, required by the backend.
 - `CLINOVA_SAFETY_API_HOST`, `CLINOVA_SAFETY_API_PORT`: default `127.0.0.1:3001`. Network exposure, TLS, secret lifecycle, retention and authentication need independent review before any real use.
-- n8n additionally needs `CLINOVA_SAFETY_API_URL` (base URL), the same protected `CLINOVA_SAFETY_API_TOKEN`, and its existing `PHARMACIST_TELEGRAM_IDS` / `CLINOVA_QUERY_TELEGRAM_IDS` allowlists. n8n must permit access to these environment variables. Network and credential configuration is not tested here.
+- `CLINOVA_ACTOR_ASSERTION_SECRET`: separately generated 32–512-byte HMAC key in protected backend configuration and an n8n Crypto credential, never a Variable or Code-node key. `CLINOVA_ACTOR_ASSERTION_MAX_SKEW_SECONDS` defaults to 60 (5–300).
+- All `CLINOVA_DB_*` settings from the [exact configuration table](phase1.5-stage1-runbook.md#2-protected-backend-configuration), including explicit host/database/dedicated role/password, verified remote TLS and bounded timeouts. No connection URL, migration/password grant, service-role key or pharmacist credential is accepted. `.env.example` is not auto-loaded.
+- The self-hosted canonical export additionally needs `CLINOVA_SAFETY_API_URL`, the matching protected API token and non-secret `PHARMACIST_TELEGRAM_IDS` / `CLINOVA_QUERY_TELEGRAM_IDS`; required environment access must be permitted. Its signer still uses a Crypto credential. The [Cloud export](../n8n/docs/CLOUD_SETUP.md) instead uses explicit non-secret lists, an HTTPS endpoint, Header Auth for Bearer and Crypto for HMAC. Header Auth requires the literal `Bearer ` prefix. Keep all five assertion headers; remove only the manual Authorization expression. n8n never receives the direct database password.
 
 `GET /health` returns `{ "status": "ok", "clinical_recommendations": "disabled" }` without a credential.
 
-`POST /v1/workflow/events` requires `Authorization: Bearer <protected token>` and JSON body:
+`GET /ready` requires that Bearer token and an exact-true database probe: HTTP 200 with the same clinical-disabled fields, otherwise 503 (401 for bad/missing token). It permits at most two concurrent checks, never queues excess requests, and retains timed-out slots until the underlying check settles. It does not prove persistent case storage.
+
+`POST /v1/workflow/events` requires Bearer **and all five assertion headers**, plus the unchanged JSON body:
 
 ```json
 {
@@ -61,9 +70,19 @@ Configuration:
 }
 ```
 
-The actor is trusted **only because** an authenticated n8n ingress is expected to derive it from Telegram. The API key does not independently authenticate a human: any party with the shared token can impersonate an allowlisted user. Only positive decimal IDs where `chat_id === user_id` are accepted. This is an internal test boundary, not a production authorization solution.
+| Assertion header | Bound field |
+|---|---|
+| `X-Clinova-Actor-User` | `actor.user_id` |
+| `X-Clinova-Actor-Chat` | `actor.chat_id`, equal to user ID |
+| `X-Clinova-Actor-Message` | `message.id` |
+| `X-Clinova-Actor-Timestamp` | Decoder signing-clock Unix seconds, not Telegram message time |
+| `X-Clinova-Actor-Signature` | Lowercase HMAC-SHA256 hex of the canonical six-field payload |
 
-The API returns `{version: 1, status: ...}` and only known structured fields. Bad authentication returns HTTP 401; malformed or unauthorized input returns 400; dependency failures and bounded timeouts return 503. Messages contain no error stack or patient text. Invalid service responses are rejected. Telegram output uses a fixed status allowlist and validated UUIDs/revision/indexes; it never forwards arbitrary service or AI prose.
+Canonical bytes are UTF-8 of `['clinova-actor-v1', userId, chatId, messageId, timestamp, text].join('\n')`, with exact text and no added trailing delimiter. IDs/time remain canonical strings, without trimming/coercion. Invalid UTF-8/surrogates and duplicate/noncanonical headers fail. See the [full rules and failure table](phase1.5-stage1-runbook.md#3-assertion-and-http-contract).
+
+The Bearer token alone no longer permits naming an actor: the backend verifies the workflow's signed statement before service access. This is **not a native Telegram signature**; a compromised workflow/editor able to use the signing credential or a leaked HMAC key can forge it. Webhook/credential access still needs deployment review. One process retains up to 10,000 live actor/message keys; live duplicates fail 401, new keys at capacity fail 503 without eviction. Consumption survives service failure or a lost response, so automatic HTTP retries are disabled. Restart or multiple processes defeat this temporary guard. Cases remain in memory behind readiness; durable replay/idempotence and persistence are later work.
+
+The API returns `{version: 1, status: ...}` and only known structured fields. Authentication-family assertion failures return 401; malformed JSON/private-actor/service-input violations return 400; capacity/dependency/timeouts return 503. Well-typed header/body mismatch and malformed assertion body fields follow the distinct internal error-table codes but both return generic 401. Responses contain no detailed reason, stack, secret, signature, authorization value or message text. Invalid service responses are rejected. Telegram uses the unchanged fixed status allowlist and validated UUIDs/revision/indexes, never arbitrary service or AI prose.
 
 ### Synthetic case commands
 
@@ -86,9 +105,13 @@ Examples of explicit fields: `age_years=50 years`, `weight_kg=70 kg`, `height_cm
 
 The prototype reports unresolved medication positions but does not present interactive RxNorm candidates or a polished review screen. Target corrections require staging a new target and resolving the resulting conflict; medication changes require a staged reset and re-entry. Conflict indexes refer to the order of observed distinct values. These limitations must be addressed before use.
 
-## Integration test results
+## Current tests and historical Phase 1 results
 
-Run `node --test tests/workflow-integration.test.js`. These tests open a **real local HTTP server**, exercise the actual reusable service boundary, and execute the actual n8n decode/status snippets as JavaScript. RxNorm and labels use synthetic mocked responses. They do **not** execute n8n itself.
+Run `node --test tests/workflow-integration.test.js`. Current tests sign requests through real verification, open a **real loopback HTTP server**, exercise reusable services, and run actual decode/status snippets as JavaScript. Provider responses and database-readiness hooks are mocked; simulated HMAC does **not** execute n8n Crypto. New `API-S1-*` checks cover ordering, malformed/duplicate headers/UTF-8, concurrent replay/capacity, consumed failures, readiness admission, secret-safe responses and distinct confirmation replay. Full current counts/outcomes are in the [Stage 1 evidence record](phase1.5-stage1-verification.md).
+
+### Historical unsigned Phase 1 regression outcomes
+
+The table and campaigns below preserve the original scope/results. They are not relabeled as signed/Postgres passes merely because the tests have since been updated.
 
 | Test | Expected → actual | Result |
 |---|---|---|
@@ -110,13 +133,18 @@ Run `node --test tests/workflow-integration.test.js`. These tests open a **real 
 | API-16 | A case changed during lookup → stale assessment blocked before label calls. | Pass |
 | API-17 | An injected nested dosing recommendation → rejected by response schema. | Pass |
 | API-18 | A target correction → previous route and product metadata are not reused. | Pass |
+| API-19 | The exported IF v2 filter admits authorized private text and blocks denied, group, mismatched, voice, callback, invalid-ID and missing-allowlist inputs → schema and exported expression checked. | Pass |
 
-The database-failure test injects a failed readiness dependency; **there is no database adapter or actual Supabase operation on this path**. A passing test is not evidence of live database failure handling. The older 28-test workflow harness covers legacy disconnected snippets only.
+The historical database-failure test injected a readiness failure; it performed **no actual Supabase operation**. Current offline HTTP tests still mock that dependency; use the separate explicit local SQL suite for foundation evidence. The 28-case snippet harness primarily covers disconnected legacy logic, with current decoder checks; it does not run Cloud Crypto.
+
+The separate [n8n runtime campaign](../n8n/docs/PHASE1_RUNTIME_TEST_REPORT.md) recorded 71 accepted manual executions and 19 direct HTTP requests, including authentication failures, real HTTP timeouts, unavailable backend, confirmation, clarification, expiry and restricted rendering. All transport/rendering assertions passed. Every send attempt failed on the missing local Telegram credential, so n8n execution status `success` is not evidence of message delivery. Repository verification finished with 126 passing tests.
+
+The November 4 Cloud follow-up added successful Telegram `/case_new` and existing-case `check` replies, paired with 200 `case_created` / `case_incomplete` backend records. The normal test URL was restored and the diagnostic relay stopped. Evidence is the user's Telegram transcript plus backend audits; authenticated Cloud execution IDs were not retrieved. See the runtime report for the separate 48-test focused run and the later five passing Cloud-builder tests.
 
 ## Remaining before lifting the hold
 
-1. Run actual n8n import/runtime tests, Telegram round trips, and the n8n→backend failure paths in a safe test environment. Confirm node expression compatibility and execution-data handling.
-2. Replace the process-local, lazily expired case prototype with a reviewed case lifecycle and independently authenticated identity binding. The shared service token and caller-supplied actor are not sufficient production authorization. Confirm safe handling of concurrent changes, restart and expiry.
+1. Complete Stage 1 actual local SQL, operator-controlled DB failures, live credential/export/retention checks and separately approved **signed** Cloud-to-backend/Telegram acceptance. Historical pinned/unsigned runs do not pass those gates; never retain signed payloads for debugging. Expand deployed confirmation/clarification/expiry coverage separately.
+2. Replace the process-local case prototype in a later reviewed repository stage, adding durable actor-scoped idempotence, persistence, case RLS and audit. HMAC authenticates the workflow, not an uncompromisable human identity; validate webhook/editor/credential controls and safe concurrency, restart and expiry.
 3. Complete medication candidate selection, list review/corrections and a user-facing case review interface. Incomplete or changed lists must continue blocking assessment.
 4. Validate product-level strength, form, route, manufacturer and source passages with real approved sources; source adapters often cannot establish these fields. No automatic label selection is allowed.
 5. Connect and validate an appropriately licensed interaction source and prove complete pair/ingredient coverage. An empty record remains unknown.

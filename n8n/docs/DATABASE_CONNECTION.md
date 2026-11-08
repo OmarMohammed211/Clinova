@@ -1,6 +1,16 @@
 # Clinova Workflow — Database Connection Guide
 
-Target: the project's Supabase instance (set via `SUPABASE_URL`), clinical schema from `D:\Clinova\supabase\migrations\20261031000200_clinical_database.sql` (+ foundation migration).
+## Current Stage 1 boundary
+
+The seven-node Cloud workflow calls the **safety API**, not Supabase/Postgres. Only the backend owns the direct `pg` connection, protected runtime-role password, verified TLS policy, bounded pool and transaction-local actor. n8n receives no database, migration or pharmacist credentials. Its separate Header Auth and Crypto credentials authenticate transport and workflow assertions.
+
+Follow [backend database architecture](../../docs/database.md) and the [Stage 1 operator runbook](../../docs/phase1.5-stage1-runbook.md#4-local-database-provisioning--operator-only). Provision `clinova_runtime` out of band with no memberships/ownership/DDL/TEMP/application-table privileges; run `npm run test:postgres` explicitly on an approved disposable local stack. Readiness is a catalog/privilege foundation check, **not** case persistence or case RLS. The explicit local suite passed 1/1 on 2026-11-08 (PostgreSQL 17.11) and operator negatives passed 15/15; the operator accepted Stage 1 the same day, with signed delivery operator-reported in the [evidence record](../../docs/phase1.5-stage1-verification.md).
+
+## Historical clinical workflow — do not deploy for Stage 1
+
+**All remaining pharmacist JWT, static-data session, bootstrap SQL and clinical-table instructions below are archived, disconnected and inapplicable to Stage 1.** Do not use them as a fallback or copy their secrets into the signed workflow/backend. They do not establish Telegram actor isolation; database owners/platform operators can still bypass or alter RLS despite historical wording about service-role revocation.
+
+Historical target: the project's Supabase instance (set via `SUPABASE_URL`), clinical schema from `D:\Clinova\supabase\migrations\20261031000200_clinical_database.sql` (+ foundation migration).
 
 ## 1. Why the bot does not use the service role
 

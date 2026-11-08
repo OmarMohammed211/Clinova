@@ -35,7 +35,7 @@
       ],
       "parameters": {
         "mode": "runOnceForAllItems",
-        "jsCode": "// n8n Code node: \"Decode Incoming Update\" (Run Once for All Items)\n// Parses Telegram updates, deduplicates them, applies access control via env,\n// and normalizes message/callback payloads for the rest of the workflow.\nconst st = $getWorkflowStaticData('global');\nconst seen = st.routeInboundSeen || (st.routeInboundSeen = []);\n\nfunction getenv(name) {\n  try { if ($env && typeof $env[name] === 'string') return $env[name]; } catch (err) { /* env access blocked */ }\n  try { const t = process.env[name]; return t ? String(t) : ''; } catch (err) { return ''; }\n}\n\nfunction csvIds(value) {\n  return String(value || '').split(',').map((s) => s.trim()).filter(Boolean);\n}\n\nfunction markSeen(id) {\n  if (seen.includes(id)) return false;\n  seen.push(id);\n  if (seen.length > 200) seen.splice(0, seen.length - 200);\n  return true;\n}\n\nconst pharmacistIds = csvIds(getenv('PHARMACIST_TELEGRAM_IDS'));\nconst queryIds = csvIds(getenv('CLINOVA_QUERY_TELEGRAM_IDS'));\n\nfunction classifyUser(userId) {\n  if (pharmacistIds.includes(userId)) return 'pharmacist';\n  if (queryIds.includes(userId)) return 'query_only';\n  return 'denied';\n}\n\nconst out = [];\nfor (const input of $input.all()) {\n  const update = input.json || {};\n  try {\n    if (update.callback_query) {\n      const cb = update.callback_query;\n      const unique = String(cb.id || 'cb_' + cb.message?.message_id + '_' + cb.from?.id);\n      if (!markSeen(unique)) continue;\n      const chat = cb.message ? cb.message.chat : {};\n      out.push({\n        json: {\n          update_kind: 'callback',\n          update_id: String(unique),\n          callback_query_id: cb.id,\n          callback_data: String(cb.data || ''),\n          chat_id: String(chat.id || ''),\n          message_id: String((cb.message && cb.message.message_id) || ''),\n          telegram_user_id: String(cb.from && cb.from.id || ''),\n          telegram_username: (cb.from && cb.from.username) || '',\n          is_pharmacist: pharmacistIds.includes(String(cb.from && cb.from.id || '')),\n          access_denied: false,\n          received_at: new Date().toISOString(),\n        },\n      });\n      continue;\n    }\n    const message = update.message || update.edited_message || update.channel_post || update.edited_channel_post;\n    if (!message || !message.chat) continue;\n    const unique = String(update.update_id || message.message_id);\n    if (!markSeen('m_' + unique)) continue;\n    if (!message.from) continue;\n    const userId = String(message.from.id);\n    const access = classifyUser(userId);\n    const text = String(message.text || '');\n    const textCombined = [message.caption, text].filter(Boolean).join('\\n');\n    const voiceFileId =\n      (message.voice && message.voice.file_id) ||\n      (message.audio && message.audio.file_id) ||\n      (message.document && /ogg|audio|mp3|m4a|wav/i.test(String(message.document.file_name || message.document.mime_type || '')) ? message.document.file_id : '') ||\n      '';\n    const isCommand = /^\\/[a-zA-Z_]+/.test(text);\n    const reply = message.reply_to_message || null;\n    out.push({\n      json: {\n        update_kind: 'message',\n        update_id: unique,\n        chat_id: String(message.chat.id),\n        message_id: String(message.message_id),\n        telegram_user_id: userId,\n        telegram_username: message.from.username || '',\n        telegram_display_name: [message.from.first_name, message.from.last_name].filter(Boolean).join(' '),\n        is_pharmacist: access === 'pharmacist',\n        access_level: access,\n        access_denied: access === 'denied',\n        is_command: isCommand,\n        command: isCommand ? text.split(/[\\s@]/)[0] : '',\n        text: textCombined,\n        has_voice: Boolean(voiceFileId),\n        voice_file_id: voiceFileId,\n        reply_is_bot: Boolean(reply && reply.from && reply.from.is_bot),\n        original_bot_message_id: reply && reply.from && reply.from.is_bot ? String(reply.message_id) : '',\n        original_bot_message_text: reply && reply.from && reply.from.is_bot ? String(reply.text || reply.caption || '') : '',\n        received_at: new Date().toISOString(),\n      },\n    });\n  } catch (err) {\n    out.push({\n      json: {\n        update_kind: 'unparseable',\n        malformed_reason: String(err && err.message || err),\n        received_at: new Date().toISOString(),\n      },\n    });\n  }\n}\nreturn out;\n"
+        "jsCode": "// n8n Code node: \"Decode Incoming Update\" (Run Once for All Items)\n// Parses Telegram updates, deduplicates them, applies access control via env,\n// and normalizes message/callback payloads for the rest of the workflow.\nconst st = $getWorkflowStaticData('global');\nconst seen = st.routeInboundSeen || (st.routeInboundSeen = []);\n\nfunction getenv(name) {\n  try { if ($env && typeof $env[name] === 'string') return $env[name]; } catch (err) { /* env access blocked */ }\n  try { const t = process.env[name]; if (typeof t === 'string') return t; } catch (err) { /* process access blocked */ }\n  // n8n Cloud custom variables are a separate configuration source. Only the\n  // non-secret access lists use this helper; an explicit env value takes precedence.\n  try { if ($vars && typeof $vars[name] === 'string') return $vars[name]; } catch (err) { /* custom variables unavailable */ }\n  return '';\n}\n\nfunction csvIds(value) {\n  return String(value || '').split(',').map((s) => s.trim()).filter(Boolean);\n}\n\nfunction normalizeId(value, digits) {\n  if (typeof value === 'number') {\n    if (!Number.isSafeInteger(value) || value <= 0) return '';\n    value = String(value);\n  }\n  const pattern = new RegExp('^[1-9][0-9]{0,' + (digits - 1) + '}$');\n  return typeof value === 'string' && pattern.exec(value)?.[0] === value ? value : '';\n}\n\nfunction metadataChatId(value) {\n  if (typeof value === 'number' && Number.isSafeInteger(value)) return String(value);\n  return typeof value === 'string' && /^-?[1-9][0-9]{0,19}$/.exec(value)?.[0] === value ? value : '';\n}\n\nfunction wellFormedText(value) {\n  if (typeof value !== 'string' || value.length > 1000) return false;\n  for (let i = 0; i < value.length; i++) {\n    const unit = value.charCodeAt(i);\n    if (unit >= 0xd800 && unit <= 0xdbff) {\n      const next = value.charCodeAt(++i);\n      if (!(next >= 0xdc00 && next <= 0xdfff)) return false;\n    } else if (unit >= 0xdc00 && unit <= 0xdfff) return false;\n  }\n  return true;\n}\n\nfunction markSeen(id) {\n  if (seen.includes(id)) return false;\n  seen.push(id);\n  if (seen.length > 200) seen.splice(0, seen.length - 200);\n  return true;\n}\n\nconst pharmacistIds = csvIds(getenv('PHARMACIST_TELEGRAM_IDS'));\nconst queryIds = csvIds(getenv('CLINOVA_QUERY_TELEGRAM_IDS'));\n\nfunction classifyUser(userId) {\n  if (pharmacistIds.includes(userId)) return 'pharmacist';\n  if (queryIds.includes(userId)) return 'query_only';\n  return 'denied';\n}\n\nconst out = [];\nfor (const input of $input.all()) {\n  const update = input.json || {};\n  try {\n    if (update.callback_query) {\n      const cb = update.callback_query;\n      const unique = String(cb.id || 'cb_' + cb.message?.message_id + '_' + cb.from?.id);\n      if (!markSeen(unique)) continue;\n      const chat = cb.message ? cb.message.chat : {};\n      out.push({\n        json: {\n          update_kind: 'callback',\n          actor_assertion_ready: false,\n          update_id: String(unique),\n          callback_query_id: cb.id,\n          callback_data: String(cb.data || ''),\n          chat_id: metadataChatId(chat.id),\n          message_id: normalizeId(cb.message?.message_id, 30),\n          telegram_user_id: normalizeId(cb.from?.id, 20),\n          telegram_username: (cb.from && cb.from.username) || '',\n          is_pharmacist: pharmacistIds.includes(String(cb.from && cb.from.id || '')),\n          access_denied: false,\n          received_at: new Date().toISOString(),\n        },\n      });\n      continue;\n    }\n    const message = update.message || update.edited_message || update.channel_post || update.edited_channel_post;\n    if (!message || !message.chat) continue;\n    const unique = String(update.update_id || message.message_id);\n    if (!markSeen('m_' + unique)) continue;\n    if (!message.from) continue;\n    const userId = normalizeId(message.from.id, 20);\n    const chatId = normalizeId(message.chat.id, 20);\n    const messageId = normalizeId(message.message_id, 30);\n    const access = classifyUser(userId);\n    const text = typeof message.text === 'string' ? message.text : '';\n    const voiceFileId =\n      (message.voice && message.voice.file_id) ||\n      (message.audio && message.audio.file_id) ||\n      (message.document && /ogg|audio|mp3|m4a|wav/i.test(String(message.document.file_name || message.document.mime_type || '')) ? message.document.file_id : '') ||\n      '';\n    const hasVoice = Boolean(message.voice || message.audio || voiceFileId);\n    const original = message === update.message && !update.edited_message && !update.channel_post && !update.edited_channel_post;\n    const signable = Boolean(original && message.chat.type === 'private' && userId && chatId === userId && messageId && access !== 'denied' && !hasVoice && wellFormedText(message.text));\n    const timestamp = String(Math.floor(Date.now() / 1000));\n    const assertionReady = signable && /^[1-9][0-9]{0,11}$/.exec(timestamp)?.[0] === timestamp;\n    const isCommand = /^\\/[a-zA-Z_]+/.test(text);\n    const reply = message.reply_to_message || null;\n    out.push({\n      json: {\n        update_kind: 'message',\n        actor_assertion_ready: assertionReady,\n        ...(assertionReady ? {\n          assertion_timestamp: timestamp,\n          actor_canonical: ['clinova-actor-v1', userId, chatId, messageId, timestamp, text].join('\\n'),\n        } : {}),\n        update_id: unique,\n        chat_id: metadataChatId(message.chat.id),\n        message_id: messageId,\n        telegram_user_id: userId,\n        telegram_username: message.from.username || '',\n        telegram_display_name: [message.from.first_name, message.from.last_name].filter(Boolean).join(' '),\n        is_pharmacist: access === 'pharmacist',\n        access_level: access,\n        access_denied: access === 'denied',\n        is_command: isCommand,\n        command: isCommand ? text.split(/[\\s@]/)[0] : '',\n        text,\n        legacy_caption: typeof message.caption === 'string' ? message.caption : '',\n        has_voice: hasVoice,\n        voice_file_id: voiceFileId,\n        reply_is_bot: Boolean(reply && reply.from && reply.from.is_bot),\n        original_bot_message_id: reply && reply.from && reply.from.is_bot ? String(reply.message_id) : '',\n        original_bot_message_text: reply && reply.from && reply.from.is_bot ? String(reply.text || reply.caption || '') : '',\n        received_at: new Date().toISOString(),\n      },\n    });\n  } catch (err) {\n    out.push({\n      json: {\n        update_kind: 'unparseable',\n        actor_assertion_ready: false,\n        malformed_reason: 'invalid_update',\n        received_at: new Date().toISOString(),\n      },\n    });\n  }\n}\nreturn out;\n"
       }
     },
     {
@@ -48,25 +48,55 @@
         200
       ],
       "parameters": {
-        "options": {
-          "caseSensitive": true,
-          "leftValue": "",
-          "typeValidation": "strict",
-          "version": 2
-        },
-        "conditions": [
-          {
-            "id": "0a3db608-572f-4209-bdc2-f9d4725ce219",
-            "leftValue": "={{ $json.update_kind === 'message' && $json.access_denied === false && $json.chat_id === $json.telegram_user_id && !$json.has_voice }}",
-            "rightValue": "",
-            "operator": {
-              "type": "boolean",
-              "operation": "true"
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "0a3db608-572f-4209-bdc2-f9d4725ce219",
+              "leftValue": "={{ $json.actor_assertion_ready === true && $json.update_kind === 'message' && $json.access_denied === false && $json.chat_id === $json.telegram_user_id && !$json.has_voice }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
             }
-          }
-        ],
-        "combinator": "and"
+          ],
+          "combinator": "and"
+        },
+        "options": {}
       }
+    },
+    {
+      "id": "72a05e63-fbe6-425d-a9ee-71c513e34986",
+      "name": "Sign Actor Assertion",
+      "type": "n8n-nodes-base.crypto",
+      "typeVersion": 2,
+      "position": [
+        660,
+        100
+      ],
+      "parameters": {
+        "action": "hmac",
+        "type": "SHA256",
+        "binaryData": false,
+        "encoding": "hex",
+        "value": "={{ $json.actor_canonical }}",
+        "dataPropertyName": "actor_signature"
+      },
+      "credentials": {
+        "crypto": {
+          "id": "REPLACE_ME_ACTOR_ASSERTION_CREDENTIAL_ID",
+          "name": "REPLACE_ME_ACTOR_ASSERTION_CREDENTIAL"
+        }
+      },
+      "onError": "stopWorkflow",
+      "retryOnFail": false
     },
     {
       "id": "24720361-cad5-4a2a-a38f-2de37968c1f2",
@@ -74,7 +104,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        660,
+        880,
         100
       ],
       "parameters": {
@@ -86,6 +116,26 @@
             {
               "name": "Authorization",
               "value": "={{ 'Bearer ' + $env.CLINOVA_SAFETY_API_TOKEN }}"
+            },
+            {
+              "name": "X-Clinova-Actor-User",
+              "value": "={{ $json.telegram_user_id }}"
+            },
+            {
+              "name": "X-Clinova-Actor-Chat",
+              "value": "={{ $json.chat_id }}"
+            },
+            {
+              "name": "X-Clinova-Actor-Message",
+              "value": "={{ $json.message_id }}"
+            },
+            {
+              "name": "X-Clinova-Actor-Timestamp",
+              "value": "={{ $json.assertion_timestamp }}"
+            },
+            {
+              "name": "X-Clinova-Actor-Signature",
+              "value": "={{ $json.actor_signature }}"
             }
           ]
         },
@@ -103,7 +153,8 @@
           }
         }
       },
-      "onError": "continueRegularOutput"
+      "onError": "continueRegularOutput",
+      "retryOnFail": false
     },
     {
       "id": "a2b49359-d655-4e92-9595-8974a3027289",
@@ -111,7 +162,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        880,
+        1100,
         200
       ],
       "parameters": {
@@ -125,7 +176,7 @@
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
       "position": [
-        1100,
+        1320,
         200
       ],
       "parameters": {
@@ -172,7 +223,7 @@
       "main": [
         [
           {
-            "node": "Call Phase 1 Safety API",
+            "node": "Sign Actor Assertion",
             "type": "main",
             "index": 0
           }
@@ -180,6 +231,17 @@
         [
           {
             "node": "Render Restricted Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sign Actor Assertion": {
+      "main": [
+        [
+          {
+            "node": "Call Phase 1 Safety API",
             "type": "main",
             "index": 0
           }
@@ -215,11 +277,13 @@
   "settings": {
     "executionOrder": "v1",
     "saveDataSuccessExecution": "none",
-    "saveDataErrorExecution": "none"
+    "saveDataErrorExecution": "none",
+    "saveManualExecutions": false,
+    "saveExecutionProgress": false
   },
   "pinData": {},
   "meta": {
-    "description": "Inactive synthetic-only integration: backend safety services, restricted status delivery, clinical recommendations disabled."
+    "description": "Inactive synthetic-only signed ingress and database foundation; cases remain in memory, clinical recommendations disabled."
   },
   "active": false,
   "tags": [

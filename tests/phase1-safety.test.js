@@ -151,8 +151,15 @@ test('P1-19 workflow clinical paths are unreachable from the trigger during safe
   for(const dangerous of ['Voice Message?','AI Router & Extractor','Renal Function Assessment','RxNorm Normalizer','Send Clinical Response']) assert.equal(visited.has(dangerous),false,dangerous);
   assert.ok(visited.has('Send Phase 1 Safety Hold')); assert.equal(w.active,false);
   const hold=w.nodes.find(n=>n.name==='Send Phase 1 Safety Hold'); assert.equal(hold.parameters.text,'={{ $json.reply_text }}');
-  const snippet=await readFile(new URL('../n8n/build/s43_restricted_status.js',import.meta.url),'utf8'); assert.equal(w.nodes.find(n=>n.name==='Render Restricted Status').parameters.jsCode,snippet);
+  const snippet=await readFile(new URL('../n8n/build/s43_restricted_status.js',import.meta.url),'utf8'); assert.equal(w.nodes.find(n=>n.name==='Render Restricted Status').parameters.jsCode,snippet.replace(/\r\n/g,'\n'));
   assert.ok(visited.has('Call Phase 1 Safety API')); assert.ok(visited.has('Render Restricted Status'));
+  assert.equal(w.nodes.length,7); assert.ok(visited.has('Sign Actor Assertion'));
+  assert.deepEqual(w.pinData,{});
+  assert.deepEqual(w.settings,{executionOrder:'v1',saveDataSuccessExecution:'none',saveDataErrorExecution:'none',saveManualExecutions:false,saveExecutionProgress:false});
+  const signer=w.nodes.find(n=>n.name==='Sign Actor Assertion'),http=w.nodes.find(n=>n.name==='Call Phase 1 Safety API');
+  assert.equal(signer.onError,'stopWorkflow');assert.equal(signer.retryOnFail,false);assert.equal(signer.continueOnFail,undefined);assert.equal(http.retryOnFail,false);
+  const paths=[['Telegram Trigger',[]]];
+  while(paths.length){const [name,path]=paths.shift();assert.equal(path.includes(name),false,'acyclic');if(name==='Call Phase 1 Safety API'){assert.ok(path.includes('Sign Actor Assertion'));assert.ok(path.indexOf('Private Authorized Message?')<path.indexOf('Sign Actor Assertion'));}for(const branches of Object.values(w.connections[name]||{}))for(const branch of branches)for(const edge of branch||[])paths.push([edge.node,[...path,name]]);}
 });
 
 test('P1-20 correction choice requires explicit revision-bound confirmation', async () => {
@@ -199,11 +206,14 @@ test('P1-24 untrusted medication text is escaped and labeled as input', () => {
 
 test('P1-25 regenerating the workflow preserves the fail-closed route', async () => {
   const {mkdtemp, mkdir, cp, rm}=await import('node:fs/promises'); const {tmpdir}=await import('node:os'); const {join}=await import('node:path'); const {spawnSync}=await import('node:child_process');
-  const dir=await mkdtemp(join(tmpdir(),'clinova-safety-'));
+  const tempRoot=process.platform==='win32'?join(process.env.LOCALAPPDATA,'Temp','opencode'):tmpdir();
+  const dir=await mkdtemp(join(tempRoot,'clinova-safety-'));
   try {
     const build=join(dir,'n8n','build'); await mkdir(build,{recursive:true}); await cp(new URL('../n8n/build/',import.meta.url),build,{recursive:true});
     const result=spawnSync(process.execPath,['generator.mjs'],{cwd:build,encoding:'utf8'}); assert.equal(result.status,0,result.stdout+result.stderr);
     const w=JSON.parse(await readFile(join(dir,'n8n','clinova-workflow.json'),'utf8')); const seen=new Set(),q=['Telegram Trigger'];
+    const checkedIn=JSON.parse(await readFile(new URL('../n8n/clinova-workflow.json',import.meta.url),'utf8'));
+    assert.deepEqual(w,checkedIn,'the checked-in workflow must match its generator');
     while(q.length){const n=q.shift();if(seen.has(n))continue;seen.add(n);for(const branches of Object.values(w.connections[n]||{}))for(const branch of branches)for(const edge of branch||[])q.push(edge.node);}
     assert.ok(seen.has('Send Phase 1 Safety Hold')); assert.equal(seen.has('Send Clinical Response'),false); assert.equal(w.active,false);
   } finally { await rm(dir,{recursive:true,force:true}); }

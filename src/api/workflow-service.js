@@ -22,8 +22,9 @@ function scope(actor) {
 const envelope = (status, extras={}) => ({ version:1, status, ...extras });
 
 /** Research-only service. It cannot publish or deliver a clinical recommendation.
- * Actor identity must come from a trusted, authenticated Telegram ingress. */
-export function createWorkflowService({ allowedUsers, now=()=>Date.now(), ttlMs=1800000, timeoutMs=8000, readinessCheck=async()=>{}, rxnorm, labels, interactions, extractor=extractStructuredNotes } = {}) {
+ * Actor identity must come from a verified signed Telegram ingress. The true
+ * readiness default is for isolated domain tests; deploy only the composed runtime. */
+export function createWorkflowService({ allowedUsers, now=()=>Date.now(), ttlMs=1800000, timeoutMs=8000, readinessCheck=async()=>true, rxnorm, labels, interactions, extractor=extractStructuredNotes } = {}) {
   if (!Array.isArray(allowedUsers) || !allowedUsers.length || allowedUsers.some(x=>typeof x!=='string'||!ACTOR.test(x)) || typeof readinessCheck!=='function' || !Number.isInteger(timeoutMs) || timeoutMs<1 || timeoutMs>60000) throw new TypeError('Invalid workflow service configuration');
   const allow=new Set(allowedUsers), sessions=createCaseSessions({extractor,ttlMs,now}), state=new Map();
   const rx=rxnorm || createRxNormService({timeoutMs:Math.min(timeoutMs,5000),maxAttempts:1});
@@ -53,8 +54,9 @@ export function createWorkflowService({ allowedUsers, now=()=>Date.now(), ttlMs=
     if (!exactObject(input,['actor','message']) || !exactObject(input.message,['id','text']) || typeof input.message.id!=='string' || !/^\d{1,30}$/.test(input.message.id) || typeof input.message.text!=='string' || input.message.text.length>1000) throw new TypeError('Invalid event');
     const actor=input.actor, owner=scope(actor);
     if (!allow.has(owner)) throw new TypeError('Actor not allowed');
-    // No real DB is used. Optional readiness dependency allows fail-closed integration tests.
-    try { await check(readinessCheck()); } catch { throw new ServiceFailure(); }
+    // The runtime probes the real database foundation. Cases remain in memory;
+    // readiness is permission to use the prototype, not proof of persistence.
+    try { if (await check(readinessCheck())!==true) throw new ServiceFailure(); } catch { throw new ServiceFailure(); }
     const text=input.message.text.trim();
     if (text==='/case_new') {
       const x=sessions.create(actor); state.set(x.case_id,{owner,expires:Date.parse(x.expires_at),revision:0,pending:null,reconciledRevision:null,product:{}});

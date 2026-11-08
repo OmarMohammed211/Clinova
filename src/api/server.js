@@ -1,5 +1,6 @@
 import http from 'node:http';
 import { timingSafeEqual } from 'node:crypto';
+import { ACTOR_ASSERTION_HEADERS, ActorAssertionError } from '../security/actor-assertion.js';
 
 const validStatuses = new Set(['case_created','confirmation_required','change_confirmed','clarification_required','case_incomplete','reconciliation_required','assessment_unavailable','renal_calculated','renal_incomplete','case_expired','invalid_input','service_unavailable']);
 const errorBody = status => ({version:1,status});
@@ -37,26 +38,59 @@ async function readBody(req) {
   if (declared && /^\d+$/.test(declared) && Number(declared)>16384) { req.resume(); throw new TypeError('body too large'); }
   let bytes=0; const parts=[];
   for await (const chunk of req.iterator({destroyOnReturn:false})) { bytes+=chunk.length; if(bytes>16384) { req.resume(); throw new TypeError('body too large'); } parts.push(chunk); }
-  try { return JSON.parse(Buffer.concat(parts).toString('utf8')); } catch { throw new TypeError('invalid JSON'); }
+  try { return JSON.parse(new TextDecoder('utf-8', {fatal:true,ignoreBOM:true}).decode(Buffer.concat(parts))); } catch { throw new TypeError('invalid JSON'); }
 }
-export function createSafetyServer({ token, service, requestTimeoutMs=30000 } = {}) {
+export function createSafetyServer({ token, service, assertionVerifier, readinessCheck, requestTimeoutMs=30000, readinessTimeoutMs=8000 } = {}) {
   if (typeof token!=='string' || Buffer.byteLength(token)<32 || Buffer.byteLength(token)>512 || !service || typeof service.handle!=='function' || !Number.isInteger(requestTimeoutMs) || requestTimeoutMs<1 || requestTimeoutMs>60000) throw new TypeError('Service and sufficiently long token required');
+  if (typeof assertionVerifier?.verify!=='function') throw new TypeError('Actor assertion verifier required');
+  if ((readinessCheck!==undefined && typeof readinessCheck!=='function') || !Number.isInteger(readinessTimeoutMs) || readinessTimeoutMs<1 || readinessTimeoutMs>8000) throw new TypeError('Invalid readiness configuration');
+  let readinessActive=0;
+  const available={status:'ok',clinical_recommendations:'disabled'};
   const server=http.createServer(async (req,res) => {
     res.setHeader('Content-Type','application/json; charset=utf-8'); res.setHeader('Cache-Control','no-store'); res.setHeader('X-Content-Type-Options','nosniff');
     const send=(code,obj)=>{if (!res.headersSent) res.writeHead(code); if (!res.writableEnded) res.end(JSON.stringify(obj));};
-    if (req.method==='GET' && req.url==='/health') return send(200,{status:'ok',clinical_recommendations:'disabled'});
+    if (req.method==='GET' && req.url==='/health') return send(200,available);
+    if (req.method==='GET' && req.url==='/ready') {
+      if (!validToken(req.headers.authorization,token)) return send(401,errorBody('service_unavailable'));
+      if (!readinessCheck || readinessActive>=2) return send(503,errorBody('service_unavailable'));
+      readinessActive++;
+      const check=Promise.resolve().then(()=>readinessCheck());
+      // A timed-out hook still occupies its admission slot until it settles.
+      // Otherwise hanging probes could accumulate unbounded background DB work.
+      check.then(()=>readinessActive--,()=>readinessActive--);
+      let timer;
+      try {
+        const ready=await Promise.race([check,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('readiness timeout')),readinessTimeoutMs);})]);
+        return ready===true?send(200,available):send(503,errorBody('service_unavailable'));
+      } catch { return send(503,errorBody('service_unavailable')); }
+      finally { clearTimeout(timer); }
+    }
     if (req.method!=='POST' || req.url!=='/v1/workflow/events') return send(404,errorBody('service_unavailable'));
     if (!validToken(req.headers.authorization,token)) return send(401,errorBody('service_unavailable'));
     let body;
     try { body=await readBody(req); } catch { return send(400,errorBody('invalid_input')); }
     try {
-      let timer;
-      const result=await Promise.race([Promise.resolve().then(()=>service.handle(body)),new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('timeout')),requestTimeoutMs);})]).finally(()=>clearTimeout(timer));
+      const seen=new Set();
+      for (let i=0;i<req.rawHeaders.length;i+=2) {
+        const name=req.rawHeaders[i].toLowerCase();
+        if (!ACTOR_ASSERTION_HEADERS.includes(name)) continue;
+        if (seen.has(name)) throw new ActorAssertionError('assertion_malformed');
+        seen.add(name);
+      }
+      let timer, expired=false;
+      const result=await Promise.race([Promise.resolve().then(async()=>{
+        await assertionVerifier.verify(req.headers,body);
+        if (expired) throw new Error('timeout');
+        return service.handle(body);
+      }),new Promise((_,reject)=>{timer=setTimeout(()=>{expired=true;reject(new Error('timeout'));},requestTimeoutMs);})]).finally(()=>clearTimeout(timer));
       // Reject malformed and unexpected nested fields: no AI/source prose or
       // recommendations may be smuggled through the status API.
       if (!validResult(result)) return send(503,errorBody('service_unavailable'));
       return send(result.status==='service_unavailable'?503:result.status==='invalid_input'?400:200,result);
-    } catch { return send(503,errorBody('service_unavailable')); }
+    } catch (cause) {
+      if (cause instanceof ActorAssertionError) return send(cause.httpStatus,errorBody(cause.httpStatus===400?'invalid_input':'service_unavailable'));
+      return send(503,errorBody('service_unavailable'));
+    }
   });
   server.requestTimeout=10000; server.headersTimeout=10000;
   return server;

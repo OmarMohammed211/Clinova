@@ -1,10 +1,10 @@
 # Clinova
 
-Clinical pharmacist decision-support foundation. **Not validated for clinical use. Do not enter real patient data.** No Telegram bot, clinical API, dosing recommendations, AI integration or pharmacist review interface is active yet.
+Clinical pharmacist decision-support foundation. **Not validated for clinical use. Do not enter real patient data.** Clinical recommendations remain disabled. The repository's Telegram workflow is inactive; signed Stage 1 Cloud delivery and acceptance remain unverified.
 
 ## Requirements and commands
 
-Node.js 20 or newer. Runtime code has no external dependencies; database tests use PGlite development dependencies.
+Node.js 20 or newer. The direct Postgres foundation uses `pg` (the only new runtime dependency); migration tests use PGlite development dependencies. `npm test` is offline and needs no database or Cloud credentials.
 
 ```sh
 npm ci
@@ -14,7 +14,9 @@ npm start
 curl http://localhost:3000/health
 ```
 
-The default server exposes only `GET /health`. A separate synthetic-only Phase 1 safety API is available with `npm run start:safety` after protected configuration; it is not a clinically validated service. See [Phase 1 integration](docs/phase1-integration.md). Never commit credentials.
+The unchanged default server exposes only `GET /health`. The separate synthetic-only safety runtime (`npm run start:safety`) now requires protected Bearer/HMAC configuration and a separately provisioned, least-privilege direct Postgres login. It verifies signed workflow assertions and requires database readiness before case operations. `/health` stays database-free; `/ready` is Bearer-gated. **Cases and replay state are still process-local, not persistent.**
+
+Follow the [Stage 1 runbook](docs/phase1.5-stage1-runbook.md) and [verification/blocker record](docs/phase1.5-stage1-verification.md). Run `npm run test:postgres` explicitly only after approved local provisioning and protected runtime configuration; it fails rather than skipping missing configuration. Database privilege changes, resets and workflow publication remain separate operator gates. See [Phase 1 integration](docs/phase1-integration.md) for the unchanged commands/statuses. Never commit credentials.
 
 ## What's included
 
@@ -27,6 +29,7 @@ The default server exposes only `GET /health`. A separate synthetic-only Phase 1
 - `supabase/migrations/`: clinical database, provenance, role-specific RLS, confirmation and audit migrations. They are applied only when a project operator runs the migration commands.
 - `supabase/seed.sql`: clearly labeled synthetic development-only placeholders.
 - `src/db/supabase.js`: user-scoped PostgREST utilities; not connected to the health server.
+- `src/security/actor-assertion.js`, `src/db/config.js`, `src/db/postgres.js`, `src/api/runtime.js`: signed ingress and a verified-TLS, bounded-pool database foundation, separate from the clinical PostgREST adapter. No case schema or repository is added.
 - [Database architecture](docs/database.md) and [migration setup](docs/supabase-setup.md).
 - `docs/` and `n8n/`: safety decisions and an inactive synthetic-only workflow, including deliberate deviations from the supplied blueprint.
 - `tests/`: automated tests. They are engineering checks, not clinical validation.

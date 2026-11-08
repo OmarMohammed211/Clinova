@@ -88,21 +88,27 @@ const validatedPatientFull = {
 // s01 decode + dedupe + access
 await t2('s01 dedupe/access/commands/voice/callback', async () => {
   const sim = new Sim(envOf());
-  const upd = { update_id: 10, message: { chat: { id: 777 }, message_id: 5, from: { id: 111, username: 'pharm' }, text: '/start hi' } };
+  const upd = { update_id: 10, message: { chat: { id: 111, type: 'private' }, message_id: 5, from: { id: 111, username: 'pharm' }, text: '  /start hi\r\n🧪' } };
   await sim.run('s01_route_incoming', [{ json: upd }], 'Decode');
   const out = sim.rows.get('Decode');
   eq(out.length, 1, 'single update');
-  eq(out[0].json.command, '/start', 'command extracted');
-  eq(out[0].json.is_command, true, 'is_command true');
+  eq(out[0].json.text, upd.message.text, 'exact text preserved');
+  eq(out[0].json.actor_assertion_ready, true, 'private original text signable');
+  ok(/^[1-9][0-9]{0,11}$/.test(out[0].json.assertion_timestamp), 'signing clock');
+  eq(out[0].json.actor_canonical, ['clinova-actor-v1','111','111','5',out[0].json.assertion_timestamp,upd.message.text].join('\n'), 'canonical fields');
+  eq(out[0].json.actor_signature, undefined, 'decoder does not sign');
 
   await sim.run('s01_route_incoming', [{ json: upd }], 'Decode2');
   eq(sim.rows.get('Decode2').length, 0, 'duplicate suppressed');
 
-  const upd2 = { update_id: 11, message: { chat: { id: 888 }, message_id: 6, from: { id: 222 }, text: 'normal message' } };
+  const upd2 = { update_id: 11, message: { chat: { id: 222, type: 'private' }, message_id: 6, from: { id: 222 }, text: '/start hi' } };
   await sim.run('s01_route_incoming', [{ json: upd2 }], 'Decode3');
   const o2 = sim.rows.get('Decode3')[0].json;
   eq(o2.access_denied, false, 'query user allowed messaging');
   eq(o2.is_pharmacist, false, 'query user not pharmacist');
+  eq(o2.command, '/start', 'command extracted');
+  eq(o2.is_command, true, 'is_command true');
+  eq(o2.actor_assertion_ready, true, 'query user private text signable');
 
   const upd3 = { update_id: 12, message: { chat: { id: 999 }, message_id: 7, from: { id: 333 }, text: 'hi' } };
   await sim.run('s01_route_incoming', [{ json: upd3 }], 'Decode4');
@@ -117,6 +123,7 @@ await t2('s01 dedupe/access/commands/voice/callback', async () => {
   const o4 = sim.rows.get('Decode5')[0].json;
   eq(o4.has_voice, true, 'voice detected');
   eq(o4.voice_file_id, 'V1', 'voice file id');
+  eq(o4.actor_assertion_ready, false, 'legacy voice metadata is not signing permission');
 
   const cb = { update_id: 14, callback_query: { id: 'CB1', data: 'qa:Q1:D1:ok', from: { id: 111 }, message: { message_id: 9, chat: { id: 777 } } } };
   await sim.run('s01_route_incoming', [{ json: cb }], 'Decode6');
@@ -125,6 +132,7 @@ await t2('s01 dedupe/access/commands/voice/callback', async () => {
   eq(o5.callback_query_id, 'CB1', 'cb id');
   eq(o5.chat_id, '777', 'cb chat id');
   eq(o5.is_pharmacist, true, 'cb pharmacist flag');
+  eq(o5.actor_assertion_ready, false, 'callback classification is not signing permission');
 });
 
 // s03 callback intents

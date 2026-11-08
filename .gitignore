@@ -8,3 +8,15 @@ coverage/
 # Supabase CLI local state
 supabase/.branches/
 supabase/.temp/
+
+# Instance-specific n8n Cloud deployment artifact
+n8n/cloud-ready-workflow.json
+n8n/cloud-current-workflow.json
+n8n/cloud-clean-workflow.json
+n8n/cloud-normal-export*.json
+n8n/cloud-stage-import.json
+
+# Local Supabase credentials (never commit)
+supabse api.txt
+supabase api.txt
+supabase-secret-key.txt

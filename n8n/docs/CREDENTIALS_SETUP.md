@@ -1,6 +1,25 @@
 # Clinova Workflow — Credentials Setup
 
-The workflow uses exactly **two** n8n credential types. Supabase operations deliberately use *no* n8n credential: their `Authorization`/`apikey` headers are built at runtime from the `Auth Session (X)` code nodes.
+## Current seven-node Stage 1 workflow
+
+1. **Telegram API (`telegramApi`)**: select the bot credential on `Telegram Trigger` and `Send Phase 1 Safety Hold` — two nodes. Cloud exports built from a downloaded workflow preserve its Telegram credential reference; the token remains in n8n.
+2. **Safety API Header Auth (`httpHeaderAuth`, Cloud export)**: in `Call Phase 1 Safety API`, use **Authentication → Generic Credential Type → Header Auth** and create/select a credential:
+   - Name: `Authorization`
+   - Value: `Bearer <the same token configured as CLINOVA_SAFETY_API_TOKEN on the backend>`
+
+3. **Actor assertion Crypto (`crypto`, both exports)**: create/select `Clinova Actor Assertion` on **Sign Actor Assertion only**, with a separately generated key in the credential's **Hmac Secret** (`hmacSecret`) field. Crypto node v2 performs HMAC-SHA256/hex using that credential. The backend's protected `CLINOVA_ACTOR_ASSERTION_SECRET` must contain the same printable UTF-8 characters; do not decode it on only one side. It must differ from the API token and database password. The decoder and HTTP node must not receive this credential/key.
+
+Enter secret values only in protected credential forms/backend injection, never chat, shell arguments, screenshots, workflow parameters or Variables. Remove any manual Authorization header or `$vars.CLINOVA_SAFETY_API_TOKEN` expression, **but preserve all five generated assertion headers**. A generated key/token works only when the backend is coordinated with it.
+
+**Header Auth does not add `Bearer ` automatically.** Its Value must include `Bearer`, one space, and the token. Supplying only the token returns 401 even when it is correct. Retrieve values through the password manager/protected secret store, not a plaintext value file.
+
+The self-hosted canonical export retains its protected-process Bearer mechanism, but its HMAC key still belongs in a Crypto credential. The seven-node graph has no OpenAI, pharmacist, Supabase or direct-Postgres credential requirement. The database password belongs to the backend only.
+
+Complete the [live capability/export/retention preflight](../../docs/phase1.5-stage1-runbook.md#5-live-cloud-capability-and-credential-preflight). Normal exports contain only credential `{ id, name }` references; never export decrypted credentials. An exact actor placeholder is unconfigured, not usable signing. Restrict workflow editors and credential users: an editor able to invoke the signer can forge workflow assertions even without reading the key. Keep no saved/pinned signed items. Follow [coordinated rotation](../../docs/phase1.5-stage1-runbook.md#7-outage-recovery-and-coordinated-rotation), with pause/drain, one active key, restart/replay precautions and separate publication approval; see [Cloud setup](CLOUD_SETUP.md).
+
+## Historical full-assistant credentials
+
+**Archive only — do not execute the following setup for Stage 1.** These sections describe the disconnected full-assistant workflow, which used two n8n credential types and assembled Supabase headers through `Auth Session (X)` Code nodes. Its pharmacist JWT/static-data flow is not the Stage 1 identity or retention model; historical security assertions below are not current deployment guarantees.
 
 ## 1. Telegram bot credential (`telegramApi`)
 

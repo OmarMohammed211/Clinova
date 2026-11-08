@@ -1,6 +1,28 @@
-> **Current Phase 1 status:** The inactive workflow now calls the synthetic-only safety API and sends only restricted status text. Clinical recommendations remain disabled. Legacy clinical/review/voice nodes are absent from the current export; their historical snippets and documentation below are not deployment guidance. No actual n8n runtime or live integration has been verified. See `docs/phase1-integration.md`.
-
 # Clinova Workflow — Testing Reference
+
+## Current Stage 1 verification and stop gates
+
+The canonical artifact has **seven nodes**, including credential-backed `Sign Actor Assertion`; it is inactive/unpinned with successful/error/manual/progress persistence disabled. Clinical recommendations remain disabled. Cases and replay are in memory. Stage 1 was accepted by the operator on 2026-11-08; delivery remains operator-reported. Use the [Stage 1 verification record](../../docs/phase1.5-stage1-verification.md) for current outcomes and [runbook](../../docs/phase1.5-stage1-runbook.md) for configuration, local SQL, live Crypto preflight and separate publication approval.
+
+- `npm test` is offline: independent assertion bytes/HMAC, strict IDs/UTF-8, duplicate/timestamp/body tampering, atomic replay/capacity and consumed service failures; protected DB configuration; fake-pool role/cleanup/timeouts; composed runtime and signed HTTP/renderer regressions; Cloud export immutability/credentials/headers/graph checks.
+- Real-driver TLS fixtures negotiate PostgreSQL SSL with a loopback endpoint. They **do not authenticate or run SQL**. PGlite and fake role rows do not prove live Supabase authority/pool behavior.
+- `npm run test:postgres` is separate, requires protected runtime credentials and an approved disposable loopback database, and fails rather than skips missing configuration. It passed 1/1 on 2026-11-08 against local PostgreSQL 17.11, including role policy, actor clearing, denial and recycling. Operator-controlled grant/membership/password/outage negatives are separately gated.
+- The snippet harness and signed HTTP tests simulate n8n values/HMAC. They do **not** execute the live Crypto node. A Code crypto probe is not credential access; verify the actual v2 Crypto credential mechanism, export neutrality and retention restrictions in the installed Cloud runtime.
+- Signed Cloud acceptance requires measured backend HTTP/structured status **and** the restricted Telegram reply for private synthetic create/status commands. Workflow `success` alone is insufficient. Denied/group/mismatch/voice/callback paths must make zero HTTP calls; signer failure must stop before HTTP; duplicate signed POSTs must reject and backend 401/503 must never become case success. Do not retain signed payloads/headers, pin items or enable execution saving to debug.
+
+## Historical unsigned Phase 1 evidence
+
+The notices and archive below retain earlier scope. They are not Stage 1 Crypto/Postgres passes, current deployment status or permission to execute full-assistant go-live steps.
+
+> **Historical Phase 1 status:** The inactive workflow called the synthetic-only safety API and prepared restricted statuses. Local n8n 2.45.7 authorization/HTTP/renderer checks passed; local Telegram delivery failed because the credential was unset. See the unchanged [runtime report](PHASE1_RUNTIME_TEST_REPORT.md). Legacy clinical/review/voice nodes are absent from the current export.
+
+> **Cloud follow-up (2026-11-04):** The live bot successfully created a synthetic case and checked the same case, corroborated by 200 backend records. A sanitized diagnostic identified the missing `Bearer ` prefix in Header Auth; correcting it resolved the 401. The normal test URL is restored and diagnostic relay stopped. A 48-test focused run and the later five Cloud-builder tests passed. See [runtime evidence](PHASE1_RUNTIME_TEST_REPORT.md) and [Cloud setup](CLOUD_SETUP.md).
+
+> **Historical import repair:** The supplied export contained 147 nodes, four Telegram triggers and three API calls. The then-generated `cloud-clean-workflow.json` had six nodes and restored the JSON body. That unsigned file is not a Stage 1 import; preserve it as history. Current imports must also start on an empty canvas, using a fresh seven-node artifact.
+
+## Full-assistant archive — inapplicable deployment steps
+
+**Do not execute the archived credential/bootstrap/activation/clinical-query instructions below for this release.** Counts such as 42 snippets and 129 nodes describe the historical graph. Current regression commands follow the archive; all clinical paths remain disconnected.
 
 ## 1. What has already been verified (automated, offline)
 
@@ -41,7 +63,7 @@ Side effect found & fixed during testing: an s08 bug (`params.st.clinovaSessions
 ```
 n8n import:workflow --input=D:\Clinova\n8n\clinova-workflow.json
 ```
-Imported successfully into a scratch SQLite user folder (after installing the `sqlite3` native package n8n 2.45.7 lazy-loads); `workflow_entity` persisted **129 nodes / 129 connection entries** with the exact typeVersion census and the workflow name unchanged. This proves node types, typeVersions, parameter shapes and the connection graph are accepted by a current n8n build — it does **not** prove runtime behavior.
+The historical export imported into a scratch SQLite user folder (after installing the `sqlite3` native package n8n 2.45.7 lazy-loads); `workflow_entity` persisted **129 nodes / 129 connection entries** with the exact typeVersion census and workflow name. Import demonstrates storage of the export; it does not validate every parameter shape, IF condition or runtime behavior. The later historical six-node results are in [PHASE1_RUNTIME_TEST_REPORT.md](PHASE1_RUNTIME_TEST_REPORT.md), not evidence for the current signer.
 
 ## 2. What is NOT yet verified (requires live environment)
 
@@ -54,7 +76,7 @@ Honest status: **the bot is import-ready, not yet operational.** Nothing below h
 5. End-to-end clinical query with a real pharmacist ID and the real decision-agent output path.
 6. Webhook security posture of the final deployment (TLS proxy, rate limiting).
 
-## 3. Go-live checklist (in order)
+## 3. Archived full-assistant go-live checklist — DO NOT EXECUTE
 
 1. **Rotate the bot token** in @BotFather (the current one was ever pasted into chat).
 2. Create the two n8n credentials (Telegram API, OpenAI) and reselect them on the 24 + 5 flagged nodes.
@@ -71,16 +93,18 @@ Honest status: **the bot is import-ready, not yet operational.** Nothing below h
    - Kill the DB (`SUPABASE_URL` typo) → system-error messages, no partial reply.
 7. Periodic review targets: `clinical_audit_log` grows on writes; `pharmacist_feedback` rows stay `pending` until review; verified rows never change (spot-check `updated_at` invariance).
 
-## 4. Regression harness commands
+## Current regression commands (after the historical archive)
 
-All sources live in the repo now: `D:\Clinova\n8n\build\` (42 snippet `.js` files, `harness.mjs`, `generator.mjs`, `wrapcheck.mjs`, `scan-refs.mjs`, `validate-workflow.mjs`).
+Run `npm ci` and `npm test` from the repository root. Check changed runtime/build modules with `node --check`. Current `n8n/build` contains 43 snippet `.js` files; the harness covers 28 cases, mostly disconnected historical logic plus updated decoder admission/parity/dedupe. It is not live Cloud execution.
 
 ```powershell
 cd D:\Clinova\n8n\build
-node wrapcheck.mjs      # all 42 snippets compile
+node wrapcheck.mjs      # all 43 snippets compile
 node harness.mjs        # 28 logic tests, must print "0 failing"
 node generator.mjs      # rebuilds D:\Clinova\n8n\clinova-workflow.json after snippet edits
-node validate-workflow.mjs   # structural + leak audits
+node validate-workflow.mjs   # fixed-name structural/security checks; nonzero on failure
 ```
 
 If any snippet is edited later: edit the `.js` file, re-run `wrapcheck.mjs` + `harness.mjs`, then **re-run `generator.mjs`** because the workflow JSON embeds the snippet code verbatim.
+
+Require exact fresh-generator/export parity and unchanged renderer parity via `tests/phase1-safety.test.js`. Tests generate into unique temporary directories, not over the canonical artifact. Do not regenerate downloaded/instance-specific exports as a test side effect. There is no lint/build/CI job to claim as passed. Record commands, versions, counts and blockers without keys, signatures, message text or raw execution exports.
