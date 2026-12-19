@@ -8,4 +8,12 @@ The workflow has no embedded renal, RxNorm, label-matching or clinical decision 
 
 See [Phase 1 integration](../docs/phase1-integration.md) for the architecture, API contract, commands, test results, and remaining work. Do not enter real patient data or activate clinical processing until privacy, security and clinical validation are complete. An existing imported workflow is not changed by this repository update.
 
+## Workflow Artifact Status & Legacy Exclusion
+
+- **Canonical Stage 1 Artifact:** Only `n8n/clinova-workflow.json` (and instance-specific exports generated from it via `build/cloud-export.mjs` imported onto an empty canvas) represents the approved, certified 7-node Stage 1 architecture.
+- **Legacy Combined Export (`n8n/Clinova Phase 1 Safety Hold.json`):** This file is an uncertified historical legacy artifact containing multiple independent trigger roots:
+  1. An unverified legacy clinical pipeline reachable from `Telegram Trigger` (`Decode Incoming Update` → `AI Router & Extractor` → `Validate Patient Information` → `Renal Function Assessment` → `RxNorm Normalizer` → `Query Stored Interactions` → `Clinical Decision Agent` → `Assemble Final Response` → `Send Clinical Response`).
+  2. A Phase 1 Safety Hold route reachable from `Telegram Trigger1` (`Decode Incoming Update1` → `Private Authorized Message?` → `Call Phase 1 Safety API` → `Render Restricted Status` → `Send Phase 1 Safety Hold`).
+  Because this file contains legacy unverified clinical pathways and references cloud credentials, it is **strictly excluded** from Stage 1/Stage 2 deployment, must **never** be activated or imported, and is ignored from Git. It is preserved locally as a historical reference only.
+
 For Cloud, follow [Cloud setup](docs/CLOUD_SETUP.md). `build/cloud-export.mjs` builds a **new** instance-specific output using non-secret allowlists plus Telegram, Header Auth and Crypto credential references only. It refuses to overwrite existing exports. A placeholder signer is explicitly unconfigured. Do not save/pin signed execution data or enable automatic HTTP retries. Import only into an empty **unpublished** canvas; ask for separate operator publication approval after verification. Saving/importing is not publishing, and workflow `success` alone does not prove Telegram delivery. Keep one approved webhook owner per bot.

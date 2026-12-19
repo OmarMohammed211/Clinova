@@ -1,7 +1,7 @@
 # Phase 1.5 / Stage 1: Signed Telegram Actor Assertion and Direct Postgres Foundation
 
 * **Author:** omarmohamed211
-* **Status:** Proposed
+* **Status:** Accepted
 * **Date:** 2026-11-05
 
 --------------------------------------------------------------------------------

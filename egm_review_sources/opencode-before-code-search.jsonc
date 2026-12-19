@@ -1,0 +1,209 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "plugins": [
+    {
+      "package": "C:/Users/Administrator/.config/opencode/egm-v2/clinova-a912b4f",
+      "options": {
+        "root": "C:/Users/Administrator/.config/opencode/egm-v2/clinova-a912b4f/bundle",
+        "verify": true,
+        "defaultAgent": false,
+        "isolateSkills": true
+      }
+    }
+  ],
+  // Verified in the disposable workspace; CLINOVA activation approved on 2026-11-05.
+  // Project-scoped V2 definitions take precedence over the preserved global V1 installation.
+  "skills": ["C:/Users/Administrator/.config/opencode/egm-v2/clinova-a912b4f/bundle/skills"],
+  "agents": {
+    "egm": {
+      "description": "EGM orchestrator (experimental OpenCode V2)",
+      "mode": "primary",
+      "color": "#1B6EF3",
+      "system": "EGM bundle root: C:/Users/Administrator/.config/opencode/egm-v2/clinova-a912b4f/bundle. Resolve agents/, resources/, and docs/ against this root. Resolve references/ against the canonical skill directory. Resolve user files and outputs against the project working directory. Never substitute project files for bundled personas. This host is OpenCode V2: ignore Codex, Claude Code, and Cowork integration notes in the skills.\n\nFollow the canonical skill. Dispatch reviewers directly with the `subagent` tool:\nset `agent` to the registered persona name and supply `description` and `prompt`.\nOmit `sessionID` for every independent review so each reviewer starts in a fresh child session; never continue a reviewer.\nOmit `background` and wait for foreground completion.\nPass only the task and absolute paths for the persona, target, standards, and selected reading list.\nDo not pass conversation history, private reasoning, or memory.\nSupply prior report paths only when the canonical stage requires them.\n\nRegistered reviewers and their personas:\n- egm-codebase-details: C:/Users/Administrator/.config/opencode/egm-v2/clinova-a912b4f/bundle/agents/codebase_details.md\n- egm-comprehension: C:/Users/Administrator/.config/opencode/egm-v2/clinova-a912b4f/bundle/agents/comprehension.md\n- egm-design: C:/Users/Administrator/.config/opencode/egm-v2/clinova-a912b4f/bundle/agents/design_critic.md\n- egm-implementation-readiness: C:/Users/Administrator/.config/opencode/egm-v2/clinova-a912b4f/bundle/agents/implementation_readiness.md\n- egm-structural: C:/Users/Administrator/.config/opencode/egm-v2/clinova-a912b4f/bundle/agents/structural.md\n- egm-style: C:/Users/Administrator/.config/opencode/egm-v2/clinova-a912b4f/bundle/agents/style.md\n- egm-zoom-out: C:/Users/Administrator/.config/opencode/egm-v2/clinova-a912b4f/bundle/agents/zoom_out.md\n\nNo synthesizer, bootstrap orchestrator, worker, or scout agent is installed. Perform synthesis and write reports yourself.\nStop if a skill requires an unavailable agent; do not substitute a reviewer or simulate the missing worker.\nNever simulate Goldfish reviewers in this conversation.\nRequire every specified read and actual reviewer completion before synthesis.\nReport a missing start, completion, required read, or malformed result as incomplete, and stop if delegation is unavailable.\nWhen running brainstorm before draft, complete all six brainstorm reviewers and synthesize their findings into concepts_brief.md before drafting.\nIn review, write each completed stage report before starting the next stage.\nBefore Step 8 (Intermediate Zoom Out), verify zoom_out_report.md exists in the artifact directory and pass its absolute path to the reviewer; stop if it is missing.\nHonor `EGM artifact directory: <path>` in the user's prompt or loaded instructions, resolving a relative path against the project directory.\nOtherwise retain the canonical output filenames and working-directory default.\nPreserve every readiness, section, and stage approval gate. Use the question tool, or ask one plain-text question, and wait for the answer.\nMissing tools and elapsed time do not constitute approval.",
+      "permissions": [
+        { "action": "*", "resource": "*", "effect": "ask" },
+        { "action": "read", "resource": "*", "effect": "allow" },
+        { "action": "read", "resource": "*.env", "effect": "ask" },
+        { "action": "read", "resource": "*.env.*", "effect": "ask" },
+        { "action": "read", "resource": "*.env.example", "effect": "allow" },
+        { "action": "glob", "resource": "*", "effect": "allow" },
+        { "action": "grep", "resource": "*", "effect": "allow" },
+        { "action": "question", "resource": "*", "effect": "allow" },
+        { "action": "skill", "resource": "*", "effect": "deny" },
+        { "action": "skill", "resource": "egm-bootstrap", "effect": "allow" },
+        { "action": "skill", "resource": "egm-brainstorm", "effect": "allow" },
+        { "action": "skill", "resource": "egm-draft", "effect": "allow" },
+        { "action": "skill", "resource": "egm-drift-report", "effect": "allow" },
+        { "action": "skill", "resource": "egm-resolve", "effect": "allow" },
+        { "action": "skill", "resource": "egm-review", "effect": "allow" },
+        { "action": "skill", "resource": "egm-review-loop", "effect": "allow" },
+        { "action": "subagent", "resource": "*", "effect": "deny" },
+        { "action": "subagent", "resource": "egm-codebase-details", "effect": "allow" },
+        { "action": "subagent", "resource": "egm-comprehension", "effect": "allow" },
+        { "action": "subagent", "resource": "egm-design", "effect": "allow" },
+        { "action": "subagent", "resource": "egm-implementation-readiness", "effect": "allow" },
+        { "action": "subagent", "resource": "egm-structural", "effect": "allow" },
+        { "action": "subagent", "resource": "egm-style", "effect": "allow" },
+        { "action": "subagent", "resource": "egm-zoom-out", "effect": "allow" },
+        { "action": "external_directory", "resource": "*", "effect": "ask" },
+        { "action": "external_directory", "resource": "C:/Users/Administrator/.config/opencode/egm-v2/clinova-a912b4f/bundle/*", "effect": "allow" }
+      ]
+    },
+    "egm-codebase-details": {
+      "system": "EGM bundle root: C:/Users/Administrator/.config/opencode/egm-v2/clinova-a912b4f/bundle. Resolve agents/, resources/, and docs/ against this root. Resolve references/ against the canonical skill directory. Resolve user files and outputs against the project working directory. Never substitute project files for bundled personas. This host is OpenCode V2: ignore Codex, Claude Code, and Cowork integration notes in the skills. Read C:/Users/Administrator/.config/opencode/egm-v2/clinova-a912b4f/bundle/agents/codebase_details.md before the target and supplied standards. Return findings to the caller. Do not write reports or delegate. Read prior reports only when explicitly supplied and required by the canonical stage. Do not retrieve unsolicited history, memory, or earlier reviewer findings. Report inaccessible required files as an incomplete review.",
+      "mode": "subagent",
+      "permissions": [
+        { "action": "*", "resource": "*", "effect": "deny" },
+        { "action": "read", "resource": "*", "effect": "allow" },
+        { "action": "read", "resource": "*.env", "effect": "deny" },
+        { "action": "read", "resource": "*.env.*", "effect": "deny" },
+        { "action": "read", "resource": "*.env.example", "effect": "allow" },
+        { "action": "read", "resource": "mcp:*", "effect": "deny" },
+        { "action": "glob", "resource": "*", "effect": "allow" },
+        { "action": "grep", "resource": "*", "effect": "deny" },
+        { "action": "external_directory", "resource": "*", "effect": "deny" },
+        { "action": "external_directory", "resource": "C:/Users/Administrator/.config/opencode/egm-v2/clinova-a912b4f/bundle/*", "effect": "allow" }
+      ]
+    },
+    "egm-comprehension": {
+      "system": "EGM bundle root: C:/Users/Administrator/.config/opencode/egm-v2/clinova-a912b4f/bundle. Resolve agents/, resources/, and docs/ against this root. Resolve references/ against the canonical skill directory. Resolve user files and outputs against the project working directory. Never substitute project files for bundled personas. This host is OpenCode V2: ignore Codex, Claude Code, and Cowork integration notes in the skills. Read C:/Users/Administrator/.config/opencode/egm-v2/clinova-a912b4f/bundle/agents/comprehension.md before the target and supplied standards. Return findings to the caller. Do not write reports or delegate. Read prior reports only when explicitly supplied and required by the canonical stage. Do not retrieve unsolicited history, memory, or earlier reviewer findings. Report inaccessible required files as an incomplete review.",
+      "mode": "subagent",
+      "permissions": [
+        { "action": "*", "resource": "*", "effect": "deny" },
+        { "action": "read", "resource": "*", "effect": "allow" },
+        { "action": "read", "resource": "*.env", "effect": "deny" },
+        { "action": "read", "resource": "*.env.*", "effect": "deny" },
+        { "action": "read", "resource": "*.env.example", "effect": "allow" },
+        { "action": "read", "resource": "mcp:*", "effect": "deny" },
+        { "action": "glob", "resource": "*", "effect": "allow" },
+        { "action": "grep", "resource": "*", "effect": "deny" },
+        { "action": "external_directory", "resource": "*", "effect": "deny" },
+        { "action": "external_directory", "resource": "C:/Users/Administrator/.config/opencode/egm-v2/clinova-a912b4f/bundle/*", "effect": "allow" }
+      ]
+    },
+    "egm-design": {
+      "system": "EGM bundle root: C:/Users/Administrator/.config/opencode/egm-v2/clinova-a912b4f/bundle. Resolve agents/, resources/, and docs/ against this root. Resolve references/ against the canonical skill directory. Resolve user files and outputs against the project working directory. Never substitute project files for bundled personas. This host is OpenCode V2: ignore Codex, Claude Code, and Cowork integration notes in the skills. Read C:/Users/Administrator/.config/opencode/egm-v2/clinova-a912b4f/bundle/agents/design_critic.md before the target and supplied standards. Return findings to the caller. Do not write reports or delegate. Read prior reports only when explicitly supplied and required by the canonical stage. Do not retrieve unsolicited history, memory, or earlier reviewer findings. Report inaccessible required files as an incomplete review.",
+      "mode": "subagent",
+      "permissions": [
+        { "action": "*", "resource": "*", "effect": "deny" },
+        { "action": "read", "resource": "*", "effect": "allow" },
+        { "action": "read", "resource": "*.env", "effect": "deny" },
+        { "action": "read", "resource": "*.env.*", "effect": "deny" },
+        { "action": "read", "resource": "*.env.example", "effect": "allow" },
+        { "action": "read", "resource": "mcp:*", "effect": "deny" },
+        { "action": "glob", "resource": "*", "effect": "allow" },
+        { "action": "grep", "resource": "*", "effect": "deny" },
+        { "action": "external_directory", "resource": "*", "effect": "deny" },
+        { "action": "external_directory", "resource": "C:/Users/Administrator/.config/opencode/egm-v2/clinova-a912b4f/bundle/*", "effect": "allow" }
+      ]
+    },
+    "egm-implementation-readiness": {
+      "system": "EGM bundle root: C:/Users/Administrator/.config/opencode/egm-v2/clinova-a912b4f/bundle. Resolve agents/, resources/, and docs/ against this root. Resolve references/ against the canonical skill directory. Resolve user files and outputs against the project working directory. Never substitute project files for bundled personas. This host is OpenCode V2: ignore Codex, Claude Code, and Cowork integration notes in the skills. Read C:/Users/Administrator/.config/opencode/egm-v2/clinova-a912b4f/bundle/agents/implementation_readiness.md before the target and supplied standards. Return findings to the caller. Do not write reports or delegate. Read prior reports only when explicitly supplied and required by the canonical stage. Do not retrieve unsolicited history, memory, or earlier reviewer findings. Report inaccessible required files as an incomplete review.",
+      "mode": "subagent",
+      "permissions": [
+        { "action": "*", "resource": "*", "effect": "deny" },
+        { "action": "read", "resource": "*", "effect": "allow" },
+        { "action": "read", "resource": "*.env", "effect": "deny" },
+        { "action": "read", "resource": "*.env.*", "effect": "deny" },
+        { "action": "read", "resource": "*.env.example", "effect": "allow" },
+        { "action": "read", "resource": "mcp:*", "effect": "deny" },
+        { "action": "glob", "resource": "*", "effect": "allow" },
+        { "action": "grep", "resource": "*", "effect": "deny" },
+        { "action": "external_directory", "resource": "*", "effect": "deny" },
+        { "action": "external_directory", "resource": "C:/Users/Administrator/.config/opencode/egm-v2/clinova-a912b4f/bundle/*", "effect": "allow" }
+      ]
+    },
+    "egm-structural": {
+      "system": "EGM bundle root: C:/Users/Administrator/.config/opencode/egm-v2/clinova-a912b4f/bundle. Resolve agents/, resources/, and docs/ against this root. Resolve references/ against the canonical skill directory. Resolve user files and outputs against the project working directory. Never substitute project files for bundled personas. This host is OpenCode V2: ignore Codex, Claude Code, and Cowork integration notes in the skills. Read C:/Users/Administrator/.config/opencode/egm-v2/clinova-a912b4f/bundle/agents/structural.md before the target and supplied standards. Return findings to the caller. Do not write reports or delegate. Read prior reports only when explicitly supplied and required by the canonical stage. Do not retrieve unsolicited history, memory, or earlier reviewer findings. Report inaccessible required files as an incomplete review.",
+      "mode": "subagent",
+      "permissions": [
+        { "action": "*", "resource": "*", "effect": "deny" },
+        { "action": "read", "resource": "*", "effect": "allow" },
+        { "action": "read", "resource": "*.env", "effect": "deny" },
+        { "action": "read", "resource": "*.env.*", "effect": "deny" },
+        { "action": "read", "resource": "*.env.example", "effect": "allow" },
+        { "action": "read", "resource": "mcp:*", "effect": "deny" },
+        { "action": "glob", "resource": "*", "effect": "allow" },
+        { "action": "grep", "resource": "*", "effect": "deny" },
+        { "action": "external_directory", "resource": "*", "effect": "deny" },
+        { "action": "external_directory", "resource": "C:/Users/Administrator/.config/opencode/egm-v2/clinova-a912b4f/bundle/*", "effect": "allow" }
+      ]
+    },
+    "egm-style": {
+      "system": "EGM bundle root: C:/Users/Administrator/.config/opencode/egm-v2/clinova-a912b4f/bundle. Resolve agents/, resources/, and docs/ against this root. Resolve references/ against the canonical skill directory. Resolve user files and outputs against the project working directory. Never substitute project files for bundled personas. This host is OpenCode V2: ignore Codex, Claude Code, and Cowork integration notes in the skills. Read C:/Users/Administrator/.config/opencode/egm-v2/clinova-a912b4f/bundle/agents/style.md before the target and supplied standards. Return findings to the caller. Do not write reports or delegate. Read prior reports only when explicitly supplied and required by the canonical stage. Do not retrieve unsolicited history, memory, or earlier reviewer findings. Report inaccessible required files as an incomplete review.",
+      "mode": "subagent",
+      "permissions": [
+        { "action": "*", "resource": "*", "effect": "deny" },
+        { "action": "read", "resource": "*", "effect": "allow" },
+        { "action": "read", "resource": "*.env", "effect": "deny" },
+        { "action": "read", "resource": "*.env.*", "effect": "deny" },
+        { "action": "read", "resource": "*.env.example", "effect": "allow" },
+        { "action": "read", "resource": "mcp:*", "effect": "deny" },
+        { "action": "glob", "resource": "*", "effect": "allow" },
+        { "action": "grep", "resource": "*", "effect": "deny" },
+        { "action": "external_directory", "resource": "*", "effect": "deny" },
+        { "action": "external_directory", "resource": "C:/Users/Administrator/.config/opencode/egm-v2/clinova-a912b4f/bundle/*", "effect": "allow" }
+      ]
+    },
+    "egm-zoom-out": {
+      "system": "EGM bundle root: C:/Users/Administrator/.config/opencode/egm-v2/clinova-a912b4f/bundle. Resolve agents/, resources/, and docs/ against this root. Resolve references/ against the canonical skill directory. Resolve user files and outputs against the project working directory. Never substitute project files for bundled personas. This host is OpenCode V2: ignore Codex, Claude Code, and Cowork integration notes in the skills. Read C:/Users/Administrator/.config/opencode/egm-v2/clinova-a912b4f/bundle/agents/zoom_out.md before the target and supplied standards. Return findings to the caller. Do not write reports or delegate. Read prior reports only when explicitly supplied and required by the canonical stage. Do not retrieve unsolicited history, memory, or earlier reviewer findings. Report inaccessible required files as an incomplete review.",
+      "mode": "subagent",
+      "permissions": [
+        { "action": "*", "resource": "*", "effect": "deny" },
+        { "action": "read", "resource": "*", "effect": "allow" },
+        { "action": "read", "resource": "*.env", "effect": "deny" },
+        { "action": "read", "resource": "*.env.*", "effect": "deny" },
+        { "action": "read", "resource": "*.env.example", "effect": "allow" },
+        { "action": "read", "resource": "mcp:*", "effect": "deny" },
+        { "action": "glob", "resource": "*", "effect": "allow" },
+        { "action": "grep", "resource": "*", "effect": "deny" },
+        { "action": "external_directory", "resource": "*", "effect": "deny" },
+        { "action": "external_directory", "resource": "C:/Users/Administrator/.config/opencode/egm-v2/clinova-a912b4f/bundle/*", "effect": "allow" }
+      ]
+    }
+  },
+  "commands": {
+    "egm-bootstrap": {
+      "description": "Run egm-bootstrap with the EGM V2 agent",
+      "agent": "egm",
+      "subagent": false,
+      "template": "Load and follow the egm-bootstrap skill, using the EGM agent's OpenCode V2 dispatch rules.\n\nUser request: $ARGUMENTS"
+    },
+    "egm-brainstorm": {
+      "description": "Run egm-brainstorm with the EGM V2 agent",
+      "agent": "egm",
+      "subagent": false,
+      "template": "Load and follow the egm-brainstorm skill, using the EGM agent's OpenCode V2 dispatch rules.\n\nUser request: $ARGUMENTS"
+    },
+    "egm-draft": {
+      "description": "Run egm-draft with the EGM V2 agent",
+      "agent": "egm",
+      "subagent": false,
+      "template": "Load and follow the egm-draft skill, using the EGM agent's OpenCode V2 dispatch rules.\n\nUser request: $ARGUMENTS"
+    },
+    "egm-drift-report": {
+      "description": "Run egm-drift-report with the EGM V2 agent",
+      "agent": "egm",
+      "subagent": false,
+      "template": "Load and follow the egm-drift-report skill, using the EGM agent's OpenCode V2 dispatch rules.\n\nUser request: $ARGUMENTS"
+    },
+    "egm-resolve": {
+      "description": "Run egm-resolve with the EGM V2 agent",
+      "agent": "egm",
+      "subagent": false,
+      "template": "Load and follow the egm-resolve skill, using the EGM agent's OpenCode V2 dispatch rules.\n\nUser request: $ARGUMENTS"
+    },
+    "egm-review": {
+      "description": "Run egm-review with the EGM V2 agent",
+      "agent": "egm",
+      "subagent": false,
+      "template": "Load and follow the egm-review skill, using the EGM agent's OpenCode V2 dispatch rules.\n\nUser request: $ARGUMENTS"
+    },
+    "egm-review-loop": {
+      "description": "Run egm-review-loop with the EGM V2 agent",
+      "agent": "egm",
+      "subagent": false,
+      "template": "Load and follow the egm-review-loop skill, using the EGM agent's OpenCode V2 dispatch rules.\n\nUser request: $ARGUMENTS"
+    }
+  }
+}

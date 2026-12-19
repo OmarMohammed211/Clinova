@@ -14,7 +14,14 @@ n8n/cloud-ready-workflow.json
 n8n/cloud-current-workflow.json
 n8n/cloud-clean-workflow.json
 n8n/cloud-normal-export*.json
-n8n/cloud-stage-import.json
+n8n/cloud-stage*.json
+
+# Untracked legacy / local multi-trigger workflow
+n8n/Clinova Phase 1 Safety Hold.json
+
+# Tooling and analysis scratch directories
+graphify-out/
+.opencode/
 
 # Local Supabase credentials (never commit)
 supabse api.txt

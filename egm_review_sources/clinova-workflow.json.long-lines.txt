@@ -1,0 +1,60 @@
+Source: D:/Clinova/n8n/clinova-workflow.json
+Source SHA-256: aa3dd54093c34644af2bfd8ba971e705eb1dbcd629c62a9d53ef9696aab9bdd0
+Lossless supplementary view of source lines longer than 1600 characters.
+Each quoted fragment is one JSON string. Concatenate its decoded value
+with the following fragments of the same source line, with no separator.
+All short source lines must still be read from the original file.
+No workflow code is executed; no original content is changed or omitted.
+
+SOURCE LINE 38; 4790 UTF-16 code units; 24 fragments
+"        \"jsCode\": \"// n8n Code node: \\\"Decode Incoming Update\\\" (Run Once for All Items)\\n// Parses Telegram updates, deduplicates them, applies access control via env,\\n// and normalizes message/call"
+"back payloads for the rest of the workflow.\\nconst st = $getWorkflowStaticData('global');\\nconst seen = st.routeInboundSeen || (st.routeInboundSeen = []);\\n\\nfunction getenv(name) {\\n  try { if ($env "
+"&& typeof $env[name] === 'string') return $env[name]; } catch (err) { /* env access blocked */ }\\n  try { const t = process.env[name]; if (typeof t === 'string') return t; } catch (err) { /* process a"
+"ccess blocked */ }\\n  // n8n Cloud custom variables are a separate configuration source. Only the\\n  // non-secret access lists use this helper; an explicit env value takes precedence.\\n  try { if ($v"
+"ars && typeof $vars[name] === 'string') return $vars[name]; } catch (err) { /* custom variables unavailable */ }\\n  return '';\\n}\\n\\nfunction csvIds(value) {\\n  return String(value || '').split(',').m"
+"ap((s) => s.trim()).filter(Boolean);\\n}\\n\\nfunction markSeen(id) {\\n  if (seen.includes(id)) return false;\\n  seen.push(id);\\n  if (seen.length > 200) seen.splice(0, seen.length - 200);\\n  return true"
+";\\n}\\n\\nconst pharmacistIds = csvIds(getenv('PHARMACIST_TELEGRAM_IDS'));\\nconst queryIds = csvIds(getenv('CLINOVA_QUERY_TELEGRAM_IDS'));\\n\\nfunction classifyUser(userId) {\\n  if (pharmacistIds.include"
+"s(userId)) return 'pharmacist';\\n  if (queryIds.includes(userId)) return 'query_only';\\n  return 'denied';\\n}\\n\\nconst out = [];\\nfor (const input of $input.all()) {\\n  const update = input.json || {}"
+";\\n  try {\\n    if (update.callback_query) {\\n      const cb = update.callback_query;\\n      const unique = String(cb.id || 'cb_' + cb.message?.message_id + '_' + cb.from?.id);\\n      if (!markSeen(un"
+"ique)) continue;\\n      const chat = cb.message ? cb.message.chat : {};\\n      out.push({\\n        json: {\\n          update_kind: 'callback',\\n          update_id: String(unique),\\n          callback"
+"_query_id: cb.id,\\n          callback_data: String(cb.data || ''),\\n          chat_id: String(chat.id || ''),\\n          message_id: String((cb.message && cb.message.message_id) || ''),\\n          tel"
+"egram_user_id: String(cb.from && cb.from.id || ''),\\n          telegram_username: (cb.from && cb.from.username) || '',\\n          is_pharmacist: pharmacistIds.includes(String(cb.from && cb.from.id || "
+"'')),\\n          access_denied: false,\\n          received_at: new Date().toISOString(),\\n        },\\n      });\\n      continue;\\n    }\\n    const message = update.message || update.edited_message || "
+"update.channel_post || update.edited_channel_post;\\n    if (!message || !message.chat) continue;\\n    const unique = String(update.update_id || message.message_id);\\n    if (!markSeen('m_' + unique)) "
+"continue;\\n    if (!message.from) continue;\\n    const userId = String(message.from.id);\\n    const access = classifyUser(userId);\\n    const text = String(message.text || '');\\n    const textCombined"
+" = [message.caption, text].filter(Boolean).join('\\\\n');\\n    const voiceFileId =\\n      (message.voice && message.voice.file_id) ||\\n      (message.audio && message.audio.file_id) ||\\n      (message.d"
+"ocument && /ogg|audio|mp3|m4a|wav/i.test(String(message.document.file_name || message.document.mime_type || '')) ? message.document.file_id : '') ||\\n      '';\\n    const isCommand = /^\\\\/[a-zA-Z_]+/."
+"test(text);\\n    const reply = message.reply_to_message || null;\\n    out.push({\\n      json: {\\n        update_kind: 'message',\\n        update_id: unique,\\n        chat_id: String(message.chat.id),\\"
+"n        message_id: String(message.message_id),\\n        telegram_user_id: userId,\\n        telegram_username: message.from.username || '',\\n        telegram_display_name: [message.from.first_name, m"
+"essage.from.last_name].filter(Boolean).join(' '),\\n        is_pharmacist: access === 'pharmacist',\\n        access_level: access,\\n        access_denied: access === 'denied',\\n        is_command: isCo"
+"mmand,\\n        command: isCommand ? text.split(/[\\\\s@]/)[0] : '',\\n        text: textCombined,\\n        has_voice: Boolean(voiceFileId),\\n        voice_file_id: voiceFileId,\\n        reply_is_bot: Bo"
+"olean(reply && reply.from && reply.from.is_bot),\\n        original_bot_message_id: reply && reply.from && reply.from.is_bot ? String(reply.message_id) : '',\\n        original_bot_message_text: reply &"
+"& reply.from && reply.from.is_bot ? String(reply.text || reply.caption || '') : '',\\n        received_at: new Date().toISOString(),\\n      },\\n    });\\n  } catch (err) {\\n    out.push({\\n      json: {"
+"\\n        update_kind: 'unparseable',\\n        malformed_reason: String(err && err.message || err),\\n        received_at: new Date().toISOString(),\\n      },\\n    });\\n  }\\n}\\nreturn out;\\n\""
+END SOURCE LINE 38
+
+SOURCE LINE 123; 4298 UTF-16 code units; 22 fragments
+"        \"jsCode\": \"// Transport-only allowlist. No service-provided prose, AI text or clinical\\n// values can be sent; every clinical recommendation remains unavailable.\\nconst raw = $input.first().js"
+"on || {};\\nconst idPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;\\nconst kinds = ['observation','product','medications_reset','reconciliation','resolution'];\\nconst statu"
+"ses = ['case_created','confirmation_required','change_confirmed','clarification_required','case_incomplete','reconciliation_required','assessment_unavailable','renal_calculated','renal_incomplete','ca"
+"se_expired','invalid_input','service_unavailable'];\\nconst caseStatuses = ['case_created','confirmation_required','change_confirmed','clarification_required','case_incomplete','reconciliation_required"
+"','assessment_unavailable','renal_calculated','renal_incomplete'];\\nlet valid = raw.version === 1 && statuses.includes(raw.status);\\nif (caseStatuses.includes(raw.status)) valid = valid && typeof raw."
+"case_id === 'string' && idPattern.test(raw.case_id) && Number.isInteger(raw.revision) && raw.revision >= 0 && raw.revision <= 1000000;\\nif (raw.status === 'confirmation_required') valid = valid && typ"
+"eof raw.confirmation_token === 'string' && idPattern.test(raw.confirmation_token) && kinds.includes(raw.kind);\\nif (raw.status === 'change_confirmed') valid = valid && kinds.includes(raw.kind);\\nif (r"
+"aw.unresolved_count !== undefined) valid = valid && Number.isInteger(raw.unresolved_count) && raw.unresolved_count >= 0 && raw.unresolved_count <= 100;\\nif (raw.unresolved_medications !== undefined) v"
+"alid = valid && Array.isArray(raw.unresolved_medications) && raw.unresolved_medications.length <= 50 && raw.unresolved_medications.every(m => m && ['target','current'].includes(m.role) && ['ambiguous'"
+",'not_found','api_error'].includes(m.status) && (m.role === 'target' ? m.index === null : Number.isInteger(m.index) && m.index >= 0 && m.index < 49));\\nlet text = 'Service unavailable or response inva"
+"lid. Please try again later.';\\nif (valid) {\\n  if (raw.status === 'case_created') text = 'Synthetic case created: ' + raw.case_id + '. Use /case ' + raw.case_id + ' set field=value.';\\n  else if (raw"
+".status === 'confirmation_required') {\\n    const descriptions = { observation:'patient or medication observation', product:'product detail', medications_reset:'medication-list reset', reconciliation:"
+"'medication-list reconciliation', resolution:'conflict resolution' };\\n    text = 'Confirm the staged ' + descriptions[raw.kind] + '. Case: ' + raw.case_id + '. Confirm with /case ' + raw.case_id + ' "
+"confirm ' + raw.confirmation_token + ' ' + raw.revision + '.';\\n  }\\n  else if (raw.status === 'change_confirmed') text = 'Change confirmed for case ' + raw.case_id + '. Revision: ' + raw.revision + '"
+".';\\n  else if (raw.status === 'clarification_required') {\\n    text = 'Clarification is required before assessment.';\\n    if (Array.isArray(raw.unresolved_medications) && raw.unresolved_medications."
+"length) text += ' Unresolved: ' + raw.unresolved_medications.map(m => m.role === 'target' ? 'target medication' : 'current medication ' + (m.index + 1)).join(', ') + '.';\\n  }\\n  else if (raw.status ="
+"== 'reconciliation_required') text = 'Confirm the complete medication list for this case before assessment.';\\n  else if (raw.status === 'case_incomplete') text = 'Case information is recorded but may"
+" be incomplete; review and confirm the medication list.';\\n  else if (raw.status === 'renal_incomplete') text = 'Renal estimate is unavailable or incomplete; review required inputs and weight selectio"
+"n.';\\n  else if (raw.status === 'renal_calculated') text = 'Renal calculation processed; values remain withheld pending independent validation.';\\n  else if (raw.status === 'case_expired') text = 'Cas"
+"e expired. Start a new synthetic case.';\\n  else if (raw.status === 'invalid_input') text = 'Input not accepted. Use the documented case commands and explicit units.';\\n  else if (raw.status === 'asse"
+"ssment_unavailable') text = 'Research status processed; clinical assessment remains unavailable.';\\n}\\ntext += '\\\\n\\\\nClinical safety hold: no diagnosis, dosing, preparation or interaction recommendat"
+"ion is available. Do not submit real patient information.';\\nreturn [{json:{reply_text:text}}];\\n\""
+END SOURCE LINE 123
+
