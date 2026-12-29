@@ -67,7 +67,7 @@ Run on Windows, Node 24.20.0, npm 11.19.0.
 ## Next steps
 
 1. Phase 1: done. The [safety contract](SAFETY_CONTRACT_DRAFT.md) was approved on 2026-12-29.
-2. Phase 2: [review](PHASE2_STAGE1_REVIEW.md) and corrections done. The operator still has to accept the Stage 1 baseline.
+2. Phase 2: [review](PHASE2_STAGE1_REVIEW.md) and corrections done. The operator accepted the Stage 1 baseline on 2026-12-29, at `0a19440`.
 3. Phase 4: the operator runs the [local PostgreSQL guide](../local-postgresql.md), including both live checks.
 4. Phases 5 and 6: confirm the frozen design, then build gate by gate from G2.
 5. Phase 3: n8n Cloud preflight, required before G4.

@@ -1,6 +1,6 @@
 # Phase 2: Stage 1 foundation review
 
-**Date:** 2026-12-29. **Reviewed commit:** `e4357a9`, branch `arena/c724e3ea-clinova`. **Status:** corrections done on the operator's approval; waiting for the operator to accept the baseline. The sections below describe `e4357a9`, before the corrections.
+**Date:** 2026-12-29. **Reviewed commit:** `e4357a9`, branch `arena/c724e3ea-clinova`. **Status:** corrections done on the operator's approval; baseline accepted by the operator on 2026-12-29, closing Phase 2 (at `0a19440`, which includes the corrections). The sections below describe `e4357a9`, before the corrections. Acceptance means only that the Stage 1 baseline, with the recorded differences and corrections, is accepted as the Phase 2 result. It does not mean the system is ready for production or clinical use, and it does not authorize any migration or n8n publishing.
 
 **Boundary:** synthetic data only. Clinical recommendations are disabled. Nothing here establishes clinical validity or production readiness. This review was done by the same assistant that worked on the repository. It is not an independent review.
 
@@ -181,4 +181,6 @@ The [resolution log](../../egm_review_sources/stage1-review-resolution-log.md) s
 - [ ] Accept the Stage 1 baseline as it is, with the differences recorded
 - [x] Do the corrective work first, then accept the baseline (operator, 2026-12-29)
 
-**Baseline accepted after corrections by:** ____ **Date:** ____
+**Baseline accepted after corrections by:** Operator, in writing **Date:** 2026-12-29
+
+Accepting the baseline closes Phase 2. It does not mean the system is ready for production or clinical use, and it does not authorize any migration or n8n publishing.
