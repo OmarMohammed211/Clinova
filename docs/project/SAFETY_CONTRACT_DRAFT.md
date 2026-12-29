@@ -130,7 +130,7 @@ There are two separate lists, configured separately:
 | Actor 333, wrong signing key | 401; never reached the service |
 | A listed actor with an added `is_pharmacist: true` field | 400 `invalid_input` |
 
-**No test in the repository covers the first case**, so a later change could remove the check unnoticed. This contract therefore does not claim it as verified enforcement ([AUTH-06](#authentication-and-authorization)).
+Since 2026-12-29 the repository test API-S1-09 covers the first two cases. It fails if the check is removed ([AUTH-06](#authentication-and-authorization)).
 
 **Is n8n's role label trusted?** No. The decoder creates `is_pharmacist` and `access_level`, but no other node in the approved workflow reads them, and the request carries only chat ID, user ID, message ID and text (`n8n/clinova-workflow.json:145`). The API refuses extra fields (`src/api/workflow-service.js:17,19,54`).
 
@@ -325,7 +325,7 @@ When a required check cannot be completed, the answer is refusal, never a guess 
 | Missing or wrong Bearer token | 401; nothing is processed | Yes, T |
 | Missing, malformed, stale or wrong signature | 401; no case or database work | Yes, T. Not through n8n Cloud |
 | Group chat, or user and chat differ | n8n does not sign; the API returns 400 | Yes, T |
-| Actor not on the allowlist | n8n does not sign; the API returns 400 `invalid_input` | n8n side: T. API side: P and I only; no repository test |
+| Actor not on the allowlist | n8n does not sign; the API returns 400 `invalid_input` | Yes, T, on both sides. Not through n8n Cloud |
 | Someone else's or a missing case | `invalid_input`, the same for both | Yes, T, in memory. Database isolation is Stage 2 |
 | Invalid command, body or size | 400 `invalid_input` | Yes, T |
 | Replayed message | 401 while the entry is live; 503 when the store is full | Yes, T, one process only |
@@ -402,7 +402,7 @@ Implemented never means deployed, production-ready or clinically valid. `S2-…`
 | AUTH-03 | Assertions are fresh, and signatures are compared in constant time | Limits replay and guessing | Stage 1 design | Implemented | T: ASSERT-05. I: `src/security/actor-assertion.js:121,131` | Refused outside the window | Stage 1 |
 | AUTH-04 | Version 2 covers update ID, kind and callback data in eight headers, and version 1 is refused | Stage 2 identity depends on them | S2-ID-02, S2-ID-12, S2-TM-01 | Planned | None | Matrix tests for those rows pass | G4 |
 | AUTH-05 | Only private chats where user and chat IDs match are accepted | Group messages have no single owner | Stage 1 design | Implemented | T: ASSERT-04, API-19 | Group and mismatched input is never signed or processed | Stage 1 |
-| AUTH-06 | The backend enforces its own allowlist, whatever n8n decides | n8n is not the security authority | Stage 1 design | Partially implemented | P: refused with 400, and accepted when listed. I: `src/api/workflow-service.js:56`. T: n8n side only. **No repository test of the API side** | A retained test sends a correctly signed, unlisted actor to the API and gets 400 with no case work, with a listed control | Phase 2 |
+| AUTH-06 | The backend enforces its own allowlist, whatever n8n decides | n8n is not the security authority | Stage 1 design | Implemented | T: API-S1-09, which fails when the check is removed. T: n8n side, API-19. I: `src/api/workflow-service.js:56` | A retained test sends a correctly signed, unlisted actor to the API and gets 400 with no case work, with a listed control | Phase 2 |
 | AUTH-07 | Being on the Telegram allowlist means only that the user may test with synthetic data. It never implies a pharmacist role | The allowlist proves no professional role | Gap found in Phase 1 | Partially implemented | I: the backend grants nothing based on a role, and the label made in `n8n/build/s01_route_incoming.js:125-126` is never sent. No test guards this | A test shows the API gives no role-based rights | Before any link to clinical records |
 | AUTH-08 | Only the owner can use a case, and others learn nothing about it | Case isolation | S2-SEC-04, S2-TM-02 | Partially implemented | T: P1-16, API-06, in memory | Real-database isolation tests pass | G2, G5 |
 | AUTH-09 | **C-01:** `/ready` needs the Bearer token before any database work and runs at most two checks, without queuing | Open probes could exhaust the database | Consolidated review C-01 | Implemented | T: API-S1-05, API-S1-06. I: `src/api/server.js:53-67` | Unauthorized or excess probes do no database work | Stage 1 |
@@ -558,7 +558,7 @@ Generated from the files at commit `e73cceb`. Numbers are line numbers.
 | `tests/database/postgres-live.mjs` | PG-LIVE: 18 |
 | `tests/database/postgres.test.js` | PG-03: 68 · PG-04: 88 · PG-05: 104 · PG-08: 169 |
 | `tests/phase1-safety.test.js` | P1-01: 25 · P1-02: 31 · P1-04: 45 · P1-07: 65 · P1-09: 82 · P1-11: 95 · P1-13: 110 · P1-14: 116 · P1-15: 120 · P1-16: 125 · P1-17: 134 · P1-18: 142 · P1-19: 148 · P1-20: 165 · P1-21: 178 · P1-25: 207 |
-| `tests/workflow-integration.test.js` | API-01: 59 · API-02: 75 · API-04: 95 · API-05: 104 · API-06: 117 · API-07: 128 · API-08: 137 · API-09: 146 · API-12: 180 · API-15: 208 · API-16: 216 · API-17: 226 · API-18: 231 · API-19: 239 · API-S1-01: 285 · API-S1-02: 302 · API-S1-03: 326 · API-S1-05: 355 · API-S1-06: 373 · API-S1-07: 388 |
+| `tests/workflow-integration.test.js` | API-01: 59 · API-02: 75 · API-04: 95 · API-05: 104 · API-06: 117 · API-07: 128 · API-08: 137 · API-09: 146 · API-12: 180 · API-15: 208 · API-16: 216 · API-17: 226 · API-18: 231 · API-19: 239 · API-S1-01: 285 · API-S1-02: 302 · API-S1-03: 326 · API-S1-05: 355 · API-S1-06: 373 · API-S1-07: 388 · API-S1-09: 411 |
 | Cited as whole files | `tests/interaction-engine.test.js`, `tests/patient-renal.test.js`, `tests/database/migrations.test.js`, `tests/n8n-cloud.test.js`, `tests/label-retrieval.test.js`, `tests/database/postgres-tls.test.js` |
 
 **Stage 2 requirements**, in `docs/designs/phase-1.5-stage2-acceptance-matrix.md`: S2-DB-03: 60 · S2-DB-08: 65 · S2-ID-01: 72 · S2-ID-02: 73 · S2-ID-05: 76 · S2-ID-08: 79 · S2-ID-12: 83 · S2-ID-13: 84 · S2-ID-14: 85 · S2-TX-03: 93 · S2-TX-04: 94 · S2-TX-09: 99 · S2-CF-01: 105 · S2-CF-02: 106 · S2-CF-04: 108 · S2-CF-06: 110 · S2-CF-08: 112 · S2-AU-01: 119 · S2-AU-02: 120 · S2-AU-03: 121 · S2-AU-04: 122 · S2-AU-05: 123 · S2-AU-06: 124 · S2-RT-01: 131 · S2-RT-03: 133 · S2-RT-05: 135 · S2-RT-06: 136 · S2-SEC-01: 143 · S2-SEC-02: 144 · S2-SEC-04: 146 · S2-SEC-05: 147 · S2-SEC-07: 149 · S2-ER-01: 158 · S2-ER-04: 161 · S2-ER-05: 162 · S2-ER-06: 163 · S2-ER-07: 164 · S2-ER-08: 165 · S2-OPS-01: 171 · S2-OPS-02: 172 · S2-OPS-03: 173 · S2-OPS-04: 174 · S2-TM-01: 181 · S2-TM-02: 182 · S2-TM-04: 184 · S2-GT-02: 212 · S2-GT-03: 213 · S2-OP-04: 227 · S2-OP-05: 228 · S2-OP-06: 229 · S2-OP-07: 230.
@@ -573,4 +573,5 @@ Generated from the files at commit `e73cceb`. Numbers are line numbers.
 | Decisions made | DEC-01 to DEC-09 and DEC-11. DEC-10 in part |
 | Approved by | Operator, in writing |
 | Date | 2026-12-29 |
+| Evidence updates since approval | 2026-12-29: AUTH-06 moved to implemented after test API-S1-09 was added. No requirement changed |
 | Not covered | Any code, migration, grant, workflow change, deployment, Stage 2 gate or design revision. No independent review was done |

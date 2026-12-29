@@ -406,3 +406,17 @@ test('API-S1-08 domain confirmation replay remains distinct from assertion repla
   // client() shares a server/actor ID allocator even when recreated.
   const retry=await client(base)(command);assert.equal(retry.http,400);assert.equal(retry.status,'invalid_input');
 });
+
+
+test('API-S1-09 a correctly signed actor outside the API allowlist is refused before readiness or case work',async t=>{
+  const signedCaseNew=async allowedUsers=>{
+    let readiness=0,cases=0;
+    const {service}=deps({allowedUsers,readinessCheck:async()=>{readiness++;return true;}});
+    const base=await serverFor(t,{handle:async body=>{const result=await service.handle(body);if(result.status==='case_created')cases++;return result;}});
+    const {http,status}=await client(base,{chat_id:'333',user_id:'333'})('/case_new');
+    return {http,status,readiness,cases};
+  };
+  assert.deepEqual(await signedCaseNew(['111']),{http:400,status:'invalid_input',readiness:0,cases:0});
+  // Control: the same signed request succeeds once listed, so only the allowlist refused it.
+  assert.deepEqual(await signedCaseNew(['111','333']),{http:200,status:'case_created',readiness:1,cases:1});
+});
