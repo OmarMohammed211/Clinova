@@ -170,6 +170,7 @@ Silent edits are not permitted, including "just a comment" — H2 is exactly a c
 | 2026-12-29 | **Design defect found at G3:** §7.3 step 4 keeps a receipt for a refused 21st case, but §5.4 requires every receipt to reference a case. Needs a signed revision before G5. Design unchanged | Author |
 | 2026-12-29 | **G3 accepted** with the gaps listed in `docs/project/G3_REPORT.md`, without independent review. **Option A chosen** for the design defect: refuse the 21st case without a receipt. The design stays unchanged until a revision is signed. G4 is not authorized | Operator, in writing, recorded by author |
 | 2026-12-29 | **Revision 9 and matrix 4 approved, and G1 closed against them.** They correct the refusal of the 21st case; no table, grant or policy changes, so the G2 and G3 acceptances stand. G4 is not authorized. Hash checking was not stated | Operator, in writing (no name given in that message), recorded by author |
+| 2026-12-29 | Signed confirmation of the entry above: revision 9 (`758cc7dc…`) and matrix 4 (`8bdeb296…`) approved, G1 closed against them, G2 and G3 acceptances stay valid. Signed "Omar" | Operator, in writing |
 
 ## 9. Gate status
 
