@@ -1,6 +1,6 @@
 # Phase 1.5 / Stage 1 verification record
 
-**As of 2026-11-08: Stage 1 accepted by the operator.** Local gates were assistant-verified; Cloud hygiene was assistant-inspected on a clean re-import; live publication and Telegram delivery are operator-reported with limited local corroboration. Synthetic data only; clinical recommendations disabled. All work is uncommitted. This is a connection/signing foundation, not persistent case storage or a production release.
+**As of 2026-11-08: Stage 1 accepted by the operator.** Local gates were assistant-verified; Cloud hygiene was assistant-inspected on a clean re-import; live publication and Telegram delivery are operator-reported with limited local corroboration. Synthetic data only; clinical recommendations disabled. Work was uncommitted when this record was written and was later committed as `e9bc684`. This is a connection/signing foundation, not persistent case storage or a production release.
 
 References: [design](designs/phase-1.5-stage1-actor-assertion-postgres-foundation.md), [runbook](phase1.5-stage1-runbook.md), [historical Phase 1 runtime evidence](../n8n/docs/PHASE1_RUNTIME_TEST_REPORT.md). Prior unsigned tests are not Stage 1 signing/Postgres evidence.
 
@@ -81,8 +81,8 @@ The operator reported provisioning `clinova_runtime` on the local Supabase stack
 | Five read-only exchanges, `maxUses: 3`, `max: 1` | Exactly two `connect` events and distinct connections; failure is a blocker | **Pass.** The recycling assertion succeeded inside the passing run. |
 | Local composed safety runtime | Synthetic signed create/status pass against real foundation; no external provider request | **Pass.** `local_sql_cleanup_recycling_and_signed_runtime_verified`; cases and replay remained process-local. |
 | Operator DB negatives | Startup refusal; applicable post-start authenticated readiness/signed request 503; baseline restored between cases | **Pass — 15/15, exit 0.** See the negative-case section below. |
-| Cloud normal export, credential selection, retention and teardown | Reference-only credentials; no saved/pinned signed payloads; required settings honored | **Pending — incomplete reported evidence** |
-| Signed Cloud private-message success and failures | Structured backend status **and** restricted Telegram reply; invalid paths never produce case success | **Pending — publication not authorized/performed here** |
+| Cloud normal export, credential selection, retention and teardown | Reference-only credentials; no saved/pinned signed payloads; required settings honored | **Pass for the clean export** (see Cloud export inspection below). Preflight teardown was not individually reported. |
+| Signed Cloud private-message success and failures | Structured backend status **and** restricted Telegram reply; invalid paths never produce case success | **Success path operator-reported** (see Reported live delivery below). No evidence is recorded for the Cloud failure paths. |
 
 Invoking `test:postgres` without configuration is specified to fail, not skip; that failure would not be a database verification pass. Do not supply passwords, tokens, signatures, full headers, message text or raw execution exports in evidence. Use fixed check names, boolean outcomes, counts, status classes, safe versions and sanitized execution identifiers only.
 
@@ -201,7 +201,7 @@ Preservation checks observed:
 
 - Health-only entry point, clinical/research/calculation modules, case store, structured intake, legacy Supabase adapter, all Supabase migrations/seed/config and existing migration/adapter tests match Git HEAD. All **42** non-decoder snippets, including the restricted renderer, also match HEAD.
 - Original EGM installation manifest: **88/88** file hashes matched. V2 bundle manifest: **88/88** matched; the copied original-manifest hash also matched. No persona, skill or tooling configuration was changed.
-- There are no staged changes; nothing was staged, committed, reset or discarded. Existing ignored `cloud-current-workflow.json` and `cloud-ready-workflow.json` remain ignored.
+- At the time of this record there were no staged changes; nothing was staged, committed, reset or discarded. Existing ignored `cloud-current-workflow.json` and `cloud-ready-workflow.json` remain ignored.
 
 Read-only snapshots below were recorded without opening downloaded exports or configuration values. No individual pre-implementation hash was available here for these files, so these are **current snapshots, not retroactive baseline proof**. Existing Cloud-ready/clean files remain historical inputs, not regenerated Stage 1 deployments.
 
