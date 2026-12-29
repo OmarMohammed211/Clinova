@@ -66,7 +66,6 @@ export const one = async (sql, params) => (await admin.query(sql, params)).rows[
 export const full = id => one('select * from case_store.cases where case_id = $1', [id]);
 export const counts = () => one(`select ${['cases', 'case_messages', 'case_events', 'case_audit', 'denial_counters', 'retention_runs']
   .map(t => `(select count(*)::int from case_store.${t}) as ${t}`).join(', ')}`);
-export const audits = (kind, outcome) => one('select count(*)::int as n from case_store.case_audit where change_kind = $1 and outcome = $2', [kind, outcome]).then(r => r.n);
 export const denied = (promise, code = '42501') => assert.rejects(promise, e => { assert.equal(e.code, code, e.message); return true; });
 // Runs fn inside a transaction that is always undone.
 export const undone = async (c, fn) => { await c.query('begin'); try { return await fn(); } finally { await c.query('rollback'); } };

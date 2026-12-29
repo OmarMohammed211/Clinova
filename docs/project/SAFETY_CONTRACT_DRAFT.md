@@ -11,7 +11,7 @@
 **Precedence.** If sources disagree:
 
 1. Written operator decisions, newest first.
-2. The frozen Stage 2 pair: [design revision 8](../designs/phase-1.5-stage2-persistent-case-storage-rev8.md) and [matrix revision 3](../designs/phase-1.5-stage2-acceptance-matrix-rev3.md), approved 2026-12-29. Only a new signed revision changes them. **Design and matrix line numbers in this contract refer to the superseded [revision 7](../designs/phase-1.5-stage2-persistent-case-storage.md) and [matrix 2](../designs/phase-1.5-stage2-acceptance-matrix.md)**, which are kept unchanged.
+2. The frozen Stage 2 pair: [design revision 9](../designs/phase-1.5-stage2-persistent-case-storage-rev9.md) and [matrix revision 4](../designs/phase-1.5-stage2-acceptance-matrix-rev4.md), approved 2026-12-29. Only a new signed revision changes them. **Design and matrix line numbers in this contract refer to the superseded [revision 7](../designs/phase-1.5-stage2-persistent-case-storage.md) and [matrix 2](../designs/phase-1.5-stage2-acceptance-matrix.md)**, which are kept unchanged.
 3. The accepted [Stage 1 design](../designs/phase-1.5-stage1-actor-assertion-postgres-foundation.md) and [verification record](../phase1.5-stage1-verification.md).
 4. This contract, once approved.
 5. Other documents. The [master plan](../CLINOVA_Master_Rebuild_Plan.md) is a roadmap and cannot override items 1 to 3.

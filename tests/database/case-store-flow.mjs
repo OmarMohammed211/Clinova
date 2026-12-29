@@ -101,9 +101,15 @@ export async function caseCommand(q, e) {
 /** e: { actor, update, ttl } */
 export async function createCase(q, { ttl = 1800, ...rest }) {
   const e = { ...rest, command: 'case_new' }, id = randomUUID();
-  if ((await claim(q, e.actor, e.update, id, null, digestOf(e))).rowCount === 0) return recorded(q, e, null, null);
+  // Count before the claim: a refusal has no case, so it can have no receipt.
   const { rows: [{ live }] } = await q('select count(*)::int as live from case_store.cases where actor_key = $1 and expires_at > clock_timestamp()', [e.actor]);
-  if (live >= 20) return finish(q, e, id, null, { status: 'invalid_input' }, 'case_created', 'rejected', 'case_limit_reached');
+  if (live >= 20) {
+    // A repeat of an earlier success still returns that case.
+    if ((await q('select 1 from case_store.case_events where actor_key = $1 and update_id = $2', [e.actor, e.update])).rowCount) return recorded(q, e, null, null);
+    await audit(q, e.actor, null, e.update, null, null, 'case_created', 'rejected', 'case_limit_reached');
+    return { status: 'invalid_input' };
+  }
+  if ((await claim(q, e.actor, e.update, id, null, digestOf(e))).rowCount === 0) return recorded(q, e, null, null);
   await newCase(q, e.actor, id, ttl);
   return finish(q, e, id, null, { status: 'case_created', case_id: id, revision: 0 }, 'case_created', 'applied', null, 0);
 }

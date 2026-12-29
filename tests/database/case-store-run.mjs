@@ -11,7 +11,7 @@ import { run } from 'node:test';
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const SUITES = ['live', 'concurrency', 'faults'];
 const MIGRATION = 'supabase/migrations/20261229000300_case_store.sql', CLIENT = 'src/db/postgres.js', FLOW = 'tests/database/case-store-flow.mjs';
-const DESIGN = 'docs/designs/phase-1.5-stage2-persistent-case-storage-rev8.md';
+const DESIGN = 'docs/designs/phase-1.5-stage2-persistent-case-storage-rev9.md';
 
 const LATER = {
   G4: ['N01', 'N02', 'N03', 'N04', 'N05'],

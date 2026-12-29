@@ -1,7 +1,7 @@
 // Two-connection tests for case_store (design 13.6), plus retention and invariants that need whole flows.
 import test, { before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { A, B, SEED, asActor, admin, audits, backdate, connect, counts, full, one, openAs, operator, purge, random, run, sleep, startCaseStore, stopServer, waitsFor } from './case-store-harness.mjs';
+import { A, B, SEED, asActor, admin, backdate, connect, counts, full, one, openAs, operator, purge, random, run, sleep, startCaseStore, stopServer, waitsFor } from './case-store-harness.mjs';
 import { caseCommand, createCase } from './case-store-flow.mjs';
 
 let a, b, update = 100;
@@ -215,11 +215,27 @@ test('S2-T-C10: two new cases near the limit reach 21 at most', async () => {
   assert.equal((await one("select count(*)::int as n from case_store.cases where actor_key = '4001'")).n, 21, 'the observed overshoot is one');
 });
 
-test('S2-T-I09: the 21st case is refused with a recorded answer', { todo: 'DESIGN DEFECT: a receipt must reference a real case, so this refusal cannot be recorded' }, async () => {
-  await fill('4002', 20);
-  const event = { actor: '4002', command: 'new', update: ++update };
-  assert.deepEqual(await send(event), { status: 'invalid_input' });
-  assert.deepEqual(await send(event), { status: 'invalid_input' });
-  assert.equal((await one("select count(*)::int as n from case_store.cases where actor_key = '4002'")).n, 20);
-  assert.equal(await audits('case_created', 'rejected'), 1);
+test('S2-T-I09: the 21st case is refused without a receipt, and repeats stay correct', async () => {
+  await fill('4002', 19);
+  const twentieth = { actor: '4002', command: 'new', update: ++update }, over = { actor: '4002', command: 'new', update: ++update };
+  const created = await send(twentieth);
+  assert.equal(created.status, 'case_created');
+  assert.deepEqual(await send(twentieth), created, 'a repeat of the 20th returns that case, although the actor is now at the limit');
+  assert.deepEqual(await send({ ...twentieth, text: 'different' }), { status: 'event_conflict' });
+  assert.deepEqual(await send(over), { status: 'invalid_input' });
+  assert.deepEqual(await send(over), { status: 'invalid_input' });
+  assert.deepEqual(await one("select (select count(*)::int from case_store.cases where actor_key = '4002') as cases, (select count(*)::int from case_store.case_events where actor_key = '4002') as receipts"), { cases: 20, receipts: 1 });
+  assert.deepEqual((await admin.query("select case_id, revision_after, reason_code from case_store.case_audit where actor_key = '4002' and outcome = 'rejected'")).rows,
+    Array(2).fill({ case_id: null, revision_after: null, reason_code: 'case_limit_reached' }));
+  await backdate(created.case_id, '1 minute');
+  assert.equal((await send(over)).status, 'case_created', 'with room again, the same message may create a case');
+});
+
+test('S2-T-I09: a duplicate that waits for the 20th case returns that case', async () => {
+  await fill('4003', 19);
+  const create = cmd({ actor: '4003', command: 'new' });
+  const [x, y] = await race(create, create, { actor: '4003' });
+  assert.equal(x.status, 'case_created');
+  assert.deepEqual(y, x);
+  assert.equal((await one("select count(*)::int as n from case_store.cases where actor_key = '4003'")).n, 20);
 });

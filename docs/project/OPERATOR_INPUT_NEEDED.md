@@ -7,7 +7,7 @@ This list authorizes nothing. Details are in the [revision 8 draft](../designs/p
 | | What | Blocks |
 |---|---|---|
 | A | ~~14 answers on the draft~~ **Received 2026-12-29; the draft is updated** | Nothing |
-| B | ~~Your two signatures~~ **Both received 2026-12-29.** G2 accepted the same day ([report](G2_REPORT.md)). G3 accepted and option A chosen the same day ([report](G3_REPORT.md)). **Next: sign the design revision for the 21st case** | Starting G5 |
+| B | ~~Your two signatures~~ **Both received 2026-12-29.** G2 accepted the same day ([report](G2_REPORT.md)). G3 accepted and option A chosen the same day ([report](G3_REPORT.md)). Design revision 9 approved. **Nothing left to sign until G4** | Nothing |
 | C | Three test results | OPS-08: Phase 4. AUTH-11: evidence for version 18. INT-12: G4 |
 | D | An independent reviewer | Any claim of independent review |
 

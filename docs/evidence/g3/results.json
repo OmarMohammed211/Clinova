@@ -3,12 +3,12 @@
   "seed": 20261229,
   "sha256": {
     "supabase/migrations/20261229000300_case_store.sql": "12646d12013f63001fffc99a131136f75aa15ffb5d98504c789277759813f4d3",
-    "docs/designs/phase-1.5-stage2-persistent-case-storage-rev8.md": "f7729534bc4bcc423ea8a1cfbd16a9e25b30812f971b74152b834b8d7fb3591a"
+    "docs/designs/phase-1.5-stage2-persistent-case-storage-rev9.md": "758cc7dc1ed1524c8d666571868785fb56962dab2b6e492ff55c729ad41f68d8"
   },
   "summary": {
     "design_ids": 86,
-    "pass": 55,
-    "known_gap": 4,
+    "pass": 56,
+    "known_gap": 3,
     "not_yet": 27,
     "fail": 0
   },
@@ -168,8 +168,8 @@
       "result": "pass"
     },
     "S2-T-I09": {
-      "result": "known gap",
-      "note": "DESIGN DEFECT: a receipt must reference a real case, so this refusal cannot be recorded"
+      "result": "pass",
+      "note": "Uses the test-only flow; repeat with the real repository at G5"
     },
     "S2-T-I10": {
       "result": "pass"
@@ -478,8 +478,12 @@
       "result": "pass"
     },
     {
-      "name": "S2-T-I09: the 21st case is refused with a recorded answer",
-      "result": "known gap"
+      "name": "S2-T-I09: the 21st case is refused without a receipt, and repeats stay correct",
+      "result": "pass"
+    },
+    {
+      "name": "S2-T-I09: a duplicate that waits for the 20th case returns that case",
+      "result": "pass"
     },
     {
       "name": "S2-T-P11: the existing readiness check fails on each unsafe role change and recovers",

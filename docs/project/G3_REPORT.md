@@ -4,12 +4,14 @@
 
 G3 builds the test setup, not the service. Synthetic data only. This is not a production-readiness or clinical claim.
 
+These figures include the correction made after acceptance. At acceptance, 55 IDs passed and 4 were known gaps.
+
 ## Result
 
 | Design test IDs | Count |
 |---|---|
-| Pass | 55 |
-| Known gap | 4 |
+| Pass | 56 |
+| Known gap | 3 |
 | Not yet: needs code from G4 to G7 | 27 |
 | Fail | 0 |
 | **Total** | **86** |
@@ -18,13 +20,13 @@ The result for each ID is in [`results.json`](../evidence/g3/results.json). The 
 
 | Command | Result |
 |---|---|
-| `npm run test:case-store` | 45 of 49 tests pass, 4 known gaps, exit 0 |
+| `npm run test:case-store` | 47 of 50 tests pass, 3 known gaps, exit 0 |
 | `npm run test:case-store:broken` | 8 of 8 deliberate faults caught, exit 0 |
 | `npm test` | 191 passed, 0 failed, 0 skipped, exit 0 |
 
 Set `G3_EVIDENCE=docs/evidence/g3` to write the evidence files again.
 
-## A design defect, to be corrected before G5
+## A design defect, now corrected
 
 **The refusal of a 21st case cannot be recorded as designed (S2-T-I09).** Design §7.3 step 4 says the refusal keeps a receipt but creates no case. Design §5.4 says a receipt must point at a real case. PostgreSQL refuses the commit (`23503`), so the user would see "Service unavailable" instead of a clear refusal. No 21st case is created, so this fails safely.
 
@@ -33,7 +35,7 @@ Set `G3_EVIDENCE=docs/evidence/g3` to write the evidence files again.
 | **A (recommended)** | Refuse without a receipt; keep the audit record | Text change only. If Telegram repeats the message, the limit is checked again |
 | B | Allow receipts without a case | Also needs a new migration, and weakens a rule that protects every receipt |
 
-**The operator chose A on 2026-12-29.** It takes effect only through a signed design revision.
+**The operator chose A on 2026-12-29.** [Design revision 9](../designs/phase-1.5-stage2-revision9-DRAFT.md) was approved the same day, and S2-T-I09 now passes. The text above describes revision 8.
 
 ## Gaps in the existing database client
 
