@@ -1,8 +1,8 @@
 # CLINOVA safety contract
 
-**DRAFT — NOT APPROVED — REQUIRES OPERATOR REVIEW**
+**APPROVED by the operator on 2026-12-29.** Synthetic data only. Clinical recommendations remain disabled. The file keeps its original name so links still work.
 
-**Draft 2, 2026-12-29**, after operator review. Written against commit `e73cceb` on `arena/c724e3ea-clinova`. The Phase 0 baseline was `1980817`; the [report](PHASE1_COMPLETION_REPORT.md#repository-baseline) reconciles the two. Changes are listed in the [correction register](PHASE1_CORRECTION_REGISTER.md). This document authorizes no code, migration, grant, workflow change, deployment or gate.
+**Draft 3, 2026-12-29**, with the operator's answers to DEC-01 to DEC-11. Code and design evidence is from commit `e73cceb`; draft 2 was committed as `45b9c19`, which added only documents. Branch: `arena/c724e3ea-clinova`. The Phase 0 baseline was `1980817`; the [report](PHASE1_COMPLETION_REPORT.md#repository-baseline) reconciles the two. Changes are listed in the [correction register](PHASE1_CORRECTION_REGISTER.md). This document authorizes no code, migration, grant, workflow change, deployment or gate.
 
 **Contents:** [How to read this](#how-to-read-this) · [A Scope](#a-purpose-and-scope) · [B Trust boundaries](#b-architecture-and-trust-boundaries) · [C Authentication](#c-identity-and-authentication) · [D Authorization](#d-authorization-and-roles) · [E Clinical limits](#e-clinical-safety-boundaries) · [F Case lifecycle](#f-case-lifecycle) · [G Data integrity](#g-data-integrity-and-persistence) · [H Audit and retention](#h-audit-and-retention) · [I Telegram responses](#i-telegram-responses) · [J Failures](#j-failure-handling) · [K Secrets and privacy](#k-secrets-privacy-and-logging) · [L Operations](#l-operations-and-deployment) · [Requirements](#requirements) · [Decisions](#decision-register) · [Design corrections](#corrections-needed-in-the-frozen-design) · [Evidence index](#evidence-index)
 
@@ -18,7 +18,7 @@
 
 This contract summarizes the frozen design and does not replace it. Where the two differ, the frozen design is right and this document has a defect.
 
-**Kinds of statement.** *Today* means implemented behavior. *Stage 2* means approved but not built. *DEC-nn* means the operator has not decided. *DCR-nn* is a correction the frozen design needs. *LIM-nn* is a safety limitation that remains.
+**Kinds of statement.** *Today* means implemented behavior. *Stage 2* means approved but not built. *DEC-nn* is an operator decision, recorded in the [decision record](../decisions/2026-12-29-phase1-safety-decisions.md). A decision is not the same as a built control. *DCR-nn* is a correction the frozen design needs. *LIM-nn* is a safety limitation that remains.
 
 **Evidence codes**
 
@@ -145,11 +145,11 @@ A clinical role therefore gives no Telegram access, and being allowlisted proves
 | Read clinical drug records | No | Yes | No | No | Bypasses the rules |
 | Create or edit a draft | No | Yes | No | No | Bypasses the rules |
 | Confirm someone else's draft | No | Yes | No | No | See note 1 |
-| Confirm **own** draft | No | **Yes today, DEC-02** | No | No | See note 1 |
+| Confirm **own** draft | No | **Yes today. To be forbidden (DEC-02)** | No | No | See note 1 |
 | Change a confirmed record | No | No | No | No | Can disable the control |
 | Read clinical queries | No | Own only | No | No | Bypasses the rules |
 | Grant or remove roles | No | No | Yes | No | Yes |
-| Grant **self** the pharmacist role | No | No | **Yes today, DEC-01** | No | Yes |
+| Grant **self** the pharmacist role | No | No | **Yes today. To be forbidden (DEC-01)** | No | Yes |
 | Read the clinical audit log | No | No | Yes | No | Yes |
 | Read Stage 2 case audit | No | No | No | No, insert only | Yes |
 | Purge expired cases (Stage 2) | No | No | No | No | Yes. The separate purge role normally does this |
@@ -165,7 +165,7 @@ A person can hold both database roles. The table shows each role alone.
 | **Is the person technically a pharmacist?** | Enforced. `confirm_clinical_record` refuses anyone without the role and needs explicit confirmation, an unchanged draft and a source (`supabase/migrations/20261031000200_clinical_database.sql:252-268`). This proves a role in the database, not a professional licence |
 | **Is the reviewer independent of the author?** | **Not enforced.** The function never compares the approver with the author, and the drug and interaction tables have no author column. `docs/database.md:56` says so. Feedback review has the same gap (lines 270-280) |
 
-An approval today means only "a login with the pharmacist role confirmed this exact draft". It must not be described as an independent or second-person review. Whether to require one is [DEC-02](#decision-register). Whether an administrator may become the approver is [DEC-01](#decision-register). Both are undecided.
+An approval today means only "a login with the pharmacist role confirmed this exact draft". It must not be described as an independent or second-person review. The operator has decided that the approver must be a different pharmacist ([DEC-02](#decision-register)) and that administrators may not give themselves the role ([DEC-01](#decision-register)). **Neither is built**, so approvals must not be relied on yet.
 
 ## E. Clinical safety boundaries
 
@@ -192,7 +192,7 @@ This contract adds no clinical rule. Enabling any row marked "None" or "Not auth
 | State | Allowed next step | Not allowed |
 |---|---|---|
 | Idle | Stage one change | Confirm |
-| Staged | Confirm it; or the case expires | Stage another change; cancel |
+| Staged | Confirm it; or the case expires. Cancel, once DCR-08 is signed and built | Stage another change. Cancel, until then |
 | Applied | Stage again at the new revision | Confirm the same change again |
 | Expired | Purge | Anything else, including confirming |
 | Purged | None | None |
@@ -216,12 +216,12 @@ This contract adds no clinical rule. Enabling any row marked "None" or "Not auth
 **The lost-token problem splits in two:**
 
 - *The token was lost.* This **becomes obsolete** in Stage 2: there is no token, and the user already knows the revision and what they staged.
-- *A staged change blocks the case and cannot be cancelled.* This **remains**. A mistaken change can only be confirmed or left to expire ([DEC-07](#decision-register)).
+- *A staged change blocks the case and cannot be cancelled.* This **remains today**: a mistaken change can only be confirmed or left to expire. The operator has decided to add a cancel command ([DEC-07](#decision-register)), which the frozen design does not have. It needs DCR-08.
 
 Two related facts are easy to miss:
 
-- **LIM-01, accepted for synthetic testing only if you approve this contract:** the confirmation message names the case, revision and *type* of change, but not its *value*, today and in Stage 2. Choosing between conflicting values is also done by position, without showing them. A mistyped value can therefore be confirmed unnoticed. This follows the frozen design; [DEC-06](#decision-register) asks whether it is acceptable beyond synthetic testing.
-- Stage 2 recovers a lost response when the **same** update is sent again. A user who retypes the command creates a new update, which is refused while a change is pending. Nothing in the current workflow resends the same update ([DEC-08](#decision-register)).
+- **LIM-01, accepted for synthetic testing:** the confirmation message names the case, revision and *type* of change, but not its *value*, today and in Stage 2. Choosing between conflicting values is also done by position, without showing them. A mistyped value can therefore be confirmed unnoticed. This follows the frozen design; It must be revisited before real use ([DEC-06](#decision-register)).
+- Stage 2 recovers a lost response when the **same** update is sent again. A user who retypes the command creates a new update, which is refused while a change is pending. Nothing in the current workflow resends the same update. From G5, once receipts exist, n8n may make at most three attempts with the identical update ([DEC-08](#decision-register)). Until then, automatic retries stay forbidden.
 
 ## G. Data integrity and persistence
 
@@ -277,7 +277,7 @@ There is no in-memory fallback: if PostgreSQL is unavailable, case operations fa
 
 Purging is allowed only through one guarded function that refuses to shorten retention. A failed purge leaves no record, so failure is detected by a missing run. A restored backup must be purged before it is used.
 
-**No retention period exists for clinical records, clinical audit, feedback or stored queries.** That is an operator decision ([DEC-10](#decision-register)).
+**Clinical tables: partly decided ([DEC-10](#decision-register)).** Patient-linked data (stored queries) is kept until the patient leaves hospital, and the pharmacist handling the case may delete it. This is not built, and it needs legal advice before real data. No rule exists yet for confirmed drug records, clinical audit or feedback.
 
 **Never recorded in case audit or logs:** message text, patient values, renal or extraction output, provider text, SQL, driver errors, passwords, tokens, signatures or keys.
 
@@ -403,15 +403,15 @@ Implemented never means deployed, production-ready or clinically valid. `S2-…`
 | AUTH-04 | Version 2 covers update ID, kind and callback data in eight headers, and version 1 is refused | Stage 2 identity depends on them | S2-ID-02, S2-ID-12, S2-TM-01 | Planned | None | Matrix tests for those rows pass | G4 |
 | AUTH-05 | Only private chats where user and chat IDs match are accepted | Group messages have no single owner | Stage 1 design | Implemented | T: ASSERT-04, API-19 | Group and mismatched input is never signed or processed | Stage 1 |
 | AUTH-06 | The backend enforces its own allowlist, whatever n8n decides | n8n is not the security authority | Stage 1 design | Partially implemented | P: refused with 400, and accepted when listed. I: `src/api/workflow-service.js:56`. T: n8n side only. **No repository test of the API side** | A retained test sends a correctly signed, unlisted actor to the API and gets 400 with no case work, with a listed control | Phase 2 |
-| AUTH-07 | What an allowlisted Telegram actor may claim to be is defined | The allowlist proves no professional role | Gap found in Phase 1 | Unresolved | I: the label is made in `n8n/build/s01_route_incoming.js:125-126` and never sent | Set by DEC-05 | Before any link to clinical records |
+| AUTH-07 | Being on the Telegram allowlist means only that the user may test with synthetic data. It never implies a pharmacist role | The allowlist proves no professional role | Gap found in Phase 1 | Partially implemented | I: the backend grants nothing based on a role, and the label made in `n8n/build/s01_route_incoming.js:125-126` is never sent. No test guards this | A test shows the API gives no role-based rights | Before any link to clinical records |
 | AUTH-08 | Only the owner can use a case, and others learn nothing about it | Case isolation | S2-SEC-04, S2-TM-02 | Partially implemented | T: P1-16, API-06, in memory | Real-database isolation tests pass | G2, G5 |
 | AUTH-09 | **C-01:** `/ready` needs the Bearer token before any database work and runs at most two checks, without queuing | Open probes could exhaust the database | Consolidated review C-01 | Implemented | T: API-S1-05, API-S1-06. I: `src/api/server.js:53-67` | Unauthorized or excess probes do no database work | Stage 1 |
 | AUTH-10 | **C-02:** readiness checks effective privileges from direct grants, `PUBLIC` and memberships | One stray grant could widen access unnoticed | Consolidated review C-02; S2-SEC-02 | Partially implemented | T: PG-03, PG-04, LOCAL-04. L. O: 15/15. Supabase-internal schemas are skipped | Exact matrix, failing on missing and extra grants, with internal schemas checked | G6 |
 | AUTH-11 | `clinova_runtime` has no special rights, no memberships and no table access in Stage 1 | Limits damage if its password leaks | Stage 1 design | Implemented | T: LOCAL-03. L: PG-LIVE on 18.6. O on 17.11 | The live test passes on the server in use (OPS-08) | Stage 1 |
 | AUTH-12 | Each person has their own database login, and settings or role switches cannot change who they are | An approval must belong to a real person | Local PostgreSQL decision | Implemented | T: LOCAL-03, LOCAL-05. L: real password logins | The access check passes on the server in use (OPS-08) | Local database |
 | AUTH-13 | Technical role check: only a login with the pharmacist role can confirm a clinical record, for the exact draft reviewed. This does not mean independent review (AUTH-15) | Stops unauthorized or stale approval | Clinical migration; database.md | Implemented | T: migrations.test.js. L: administrator and API refused | Wrong role or changed draft is refused | Clinical database |
-| AUTH-14 | Whether administrators may give themselves the pharmacist role is decided and enforced | It bypasses the role separation | Operator decision needed | Unresolved | L: self-grant worked and is audited. I: `supabase/migrations/20261031000200_clinical_database.sql:296-299` | Set by DEC-01 | Before approvals are relied on |
-| AUTH-15 | Independent review: whether the approver must be someone other than the author is decided and enforced | No independent check today | Operator decision needed | Unresolved | I: `docs/database.md:56`; the function at `supabase/migrations/20261031000200_clinical_database.sql:252-268` has no such check. T: the offline test itself creates and confirms a draft as the same pharmacist (`tests/database/migrations.test.js:43-46,91`) | Set by DEC-02 | Before approvals are relied on |
+| AUTH-14 | An administrator cannot give themselves the pharmacist role | It bypasses the role separation | DEC-01 | Planned | None. L: self-grant works today and is audited. I: `supabase/migrations/20261031000200_clinical_database.sql:296-299` | A self-grant is refused on real PostgreSQL; granting another person still works | Before approvals are relied on |
+| AUTH-15 | Independent review: the approver is a different pharmacist from the draft's author | No independent check today | DEC-02 | Planned | None. I: `docs/database.md:56`; the function at `supabase/migrations/20261031000200_clinical_database.sql:252-268` has no such check. T: the offline test itself creates and confirms a draft as the same pharmacist (`tests/database/migrations.test.js:43-46,91`) | Self-approval is refused on real PostgreSQL, including after editing someone else's draft; a second pharmacist can approve | Before approvals are relied on |
 | AUTH-16 | Stage 2 owner, runtime and purge roles are separate | No single credential should do everything | S2-SEC-01, S2-SEC-07 | Planned | None | Matrix tests for those rows pass | G2, G6 |
 
 ### Data integrity and persistence
@@ -432,7 +432,7 @@ Implemented never means deployed, production-ready or clinically valid. `S2-…`
 | DATA-12 | A Telegram message belongs to one case only | Prevents reusing one patient's facts for another | S2-DB-03 | Partially implemented | T: P1-16, in memory | Uniqueness holds across restart and connections | G2 |
 | DATA-13 | Stage 2 uses exactly six tables in `case_store`, with forced row-level security | Matches the approved design | Design §5, §6 | Planned | None | Matrix schema rows pass | G2 |
 | DATA-14 | The actor setting exists only inside its transaction | One user's identity must not leak to the next | S2-SEC-05 | Implemented | T: PG-05. L: PG-LIVE | Cleared after commit, rollback and error on one connection | Stage 1 |
-| DATA-15 | The way out of an unwanted pending change is decided | It blocks the case until expiry | CURRENT_STATE item 5 | Unresolved | I: no command reaches `rejectMessage` | Set by DEC-07 | G4 |
+| DATA-15 | A user can cancel their own staged change, and an old confirmation can never apply to a later change | It blocks the case until expiry | DEC-07; design line 1191 | Planned | None. I: no command reaches `rejectMessage` | Cancelling clears the change and is audited; an earlier confirmation is then refused; a repeated cancel changes nothing | Gate set by DCR-08 |
 | DATA-16 | External calls happen outside database transactions | A slow source must not hold locks | S2-OPS-04 | Planned | None | No open transaction during a source call | G5 |
 | DATA-17 | Changes clear reconciliation, conflict choices and product details as specified | Old answers must not apply to new facts | S2-DB-08 | Partially implemented | T: P1-20, API-05, API-18, in memory | Transition table tested on the database | G5 |
 | DATA-18 | A confirmed clinical record cannot be changed; a correction is a new version | Preserves what was approved | Clinical migration | Implemented | T: migrations.test.js. No recorded run on real PostgreSQL | Edit and delete refused for ordinary logins | Clinical database |
@@ -448,7 +448,7 @@ Implemented never means deployed, production-ready or clinically valid. `S2-…`
 | AUD-04 | Clinical and role changes are audited with the person and login, append-only for ordinary logins | Approvals must be attributable | Clinical migration | Implemented | T: migrations.test.js. L: approval recorded under the right person | Edits and deletes refused | Clinical database |
 | AUD-05 | Case data follows the approved retention schedule | Data must not grow without limit | S2-RT-03, S2-AU-06 | Planned | None | Backdated-row tests pass | G2, G5 |
 | AUD-06 | Purging uses one guarded function and leaves evidence, and a missed run raises an alert | Deletion must itself be provable | S2-RT-05, S2-RT-06 | Planned | None | Purge run with counts, and an induced alert | G2, G8 |
-| AUD-07 | Clinical records, clinical audit, feedback and stored queries have a retention and deletion rule | None exists | database.md | Unresolved | I: no rule or procedure found | Set by DEC-10 | Before real data |
+| AUD-07 | Clinical tables have retention and deletion rules | Patient data must not be kept without limit | DEC-10, partly decided | Unresolved | I: decided for patient-linked queries only; nothing is built | A rule for every clinical table, checked against legal requirements, with a tested deletion path | Before real data |
 | AUD-08 | Audit claims state their limits: the owner can rewrite history, and pre-database events are not recorded | Prevents false assurance | S2-AU-03, S2-TM-04 | Partially implemented | I: the limits are written in design §9.2 and §12.6 and in sections B and H. No independent review | Checked at each review | All |
 
 ### Integration
@@ -461,7 +461,7 @@ Implemented never means deployed, production-ready or clinically valid. `S2-…`
 | INT-04 | Replies contain no clinical values, source text or AI text | Values are unvalidated | phase1-integration.md | Implemented | T: API-04, API-08 | Renal numbers never appear in a reply | Stage 1 |
 | INT-05 | Stage 2 never generates, transmits, stores or accepts a confirmation token | OD-3 Option A | OD-3 record lines 71-81; S2-CF-04 | Planned | None: the token is still sent today | S2-T-A04, S2-T-I10 and S2-T-H02 pass; API, renderer and command change together | G2, G4, G5, G7 |
 | INT-06 | A signing failure stops the workflow, and case requests are not retried automatically | No unsigned or duplicate requests | Stage 1 design | Implemented | T: n8n-cloud.test.js. I: workflow settings | Settings unchanged in every export | Stage 1 |
-| INT-07 | Whether n8n may resend the same update in Stage 2 is decided | Recovery from a lost response depends on it | Design §4.2, §11.5; S2-ER-06 | Unresolved | I: the cited decision is not in the register | Set by DEC-08 | G4 |
+| INT-07 | After a 503, n8n may resend the identical update, at most three attempts, only from G5 once receipts exist | Recovery from a lost response depends on it | DEC-08; design §11.5; S2-ER-06 | Planned | None. Automatic retry is off today | A repeated update returns the recorded outcome; 400, 401 and 404 are never retried | G5 or later, set by DCR-04 |
 | INT-08 | Edits, callbacks, channels, voice and captions are never signed | Only original private text is supported | Stage 1 design | Implemented | T: API-19, n8n-cloud.test.js | Each kind is refused before HTTP | Stage 1 |
 | INT-09 | External source failures are bounded and reported as unavailable | A failure is not a finding | S2-ER-04 | Implemented | T: API-07, API-15, P1-09, label-retrieval.test.js | Timeouts and bad data never become results | Stage 1 |
 | INT-10 | Only synthetic medication names leave the system until a privacy review | Names are sent to outside services | architecture.md | Partially implemented | I: policy only; no technical control | Privacy review before any real name is sent | All |
@@ -486,36 +486,36 @@ Implemented never means deployed, production-ready or clinically valid. `S2-…`
 | OPS-12 | The target is confirmed before any database or Supabase command | Prevents changing the wrong system | CURRENT_STATE item 6 | Partially implemented | T: LOCAL-02, setup refuses other databases. The cloud link remains | Target recorded before each operation | All |
 | OPS-13 | Every credential has a named holder and a rotation procedure | Speeds up incident response | S2-OP-04 | Planned | I: a Stage 1 rotation procedure exists; no inventory of holders | Inventory reviewed | G8 |
 | OPS-14 | Security, clinical and privacy reviews are complete before any deployment with real users | None has been done for that purpose | clinical-safety.md; architecture.md | Planned | None | Signed reviews | Before deployment |
-| OPS-15 | A signed Stage 2 revision names the database used for testing before G2 starts | The frozen design names a different one | Local PostgreSQL decision; freeze record §7 | Unresolved | I: design §1.3, §13.2 | Set by DEC-03. Separate from OPS-18 | Before G2 |
-| OPS-16 | Every other open Stage 2 decision has a signed resolution or an accepted deferral | The design's own G1 evidence asks for it | Design §14.3; S2-GT-02 | Unresolved | I: no signed list found | Set by DEC-09 | Before G2 |
+| OPS-15 | A signed Stage 2 revision names local PostgreSQL 18 as the test database before G2 starts | The frozen design names a different one | DEC-03; freeze record §7 | Planned | I: design §1.3, §13.2 | Signed revision with new hashes. Separate from OPS-18 | Before G2 |
+| OPS-16 | Every other open Stage 2 decision has a signed resolution or an accepted deferral | The design's own G1 evidence asks for it | DEC-09; design §14.3; S2-GT-02 | Partially implemented | I: all 12 accepted in the [decision record](../decisions/2026-12-29-phase1-safety-decisions.md); not yet in a signed revision | The signed revision lists each decision | Before G2 |
 | OPS-17 | The `postgres` login is used only for setup and maintenance | It bypasses every rule | Local PostgreSQL decision | Partially implemented | I: the guide says so; nothing enforces it | Operator confirms the practice; API refuses that login | Local database |
-| OPS-18 | The design corrections DCR-01 to DCR-07 are resolved in a signed Stage 2 revision, each before the gate it affects | Building from a known-wrong design repeats its errors | Freeze record §7 | Unresolved | I: the lines cited in each DCR | Set by DEC-11; new hashes recorded and affected matrix rows rechecked | Per DCR |
+| OPS-18 | The design changes DCR-01 to DCR-08 are resolved in a signed Stage 2 revision, each before the gate it affects | Building from a known-wrong design repeats its errors | DEC-07, DEC-11; freeze record §7 | Planned | I: the lines cited in each DCR | Signed revision; new hashes recorded and affected matrix rows rechecked | Per DCR |
 
 ## Decision register
 
-**All 11 are unresolved.** Recommendations are advice, not defaults, and nothing in this contract assumes one has been accepted.
+Ten decisions are made and DEC-10 is partly made. The full record, including the operator's words on retention, is in the [decision record](../decisions/2026-12-29-phase1-safety-decisions.md). The options offered are in draft 2 (commit `45b9c19`).
 
-| ID | Question | Why it matters | Evidence | Options | Implications | Blocks |
-|---|---|---|---|---|---|---|
-| DEC-01 | May an administrator give themselves the pharmacist role? | One person could then approve clinical records alone | `supabase/migrations/20261031000200_clinical_database.sql:296-299`; self-grant seen working on 18.6 | **A** Allow, audited (today). **B** Forbid self-grants. **C** Forbid holding both roles | B needs a new migration, and two cooperating administrators could still get around it. C is stricter but needs more people. The database owner can bypass all three. **Recommended: B** | Relying on any approval. Not G2 |
-| DEC-02 | Must the person who confirms a record be someone other than its author? | The role check works, but nothing makes the review independent | `docs/database.md:56`; same migration, lines 252-268 | **A** No: a pharmacist may confirm their own draft (today). **B** Yes: require a different pharmacist | B needs at least two pharmacists and a migration that records the author. If DEC-01 stays at A, an administrator can still get around B. **Recommended: B** | Relying on any approval. Not G2 |
-| DEC-03 | Which database is Stage 2 built and tested on? | The frozen design names local Supabase on PostgreSQL 17; you chose local PostgreSQL 18 | Design lines 60, 1673 and 1679; [local PostgreSQL decision](../decisions/2026-12-29-local-postgresql.md) | **A** Signed revision naming local PostgreSQL 18. **B** Keep Supabase 17 for Stage 2 testing | Settles the test environment only; the DCRs are separate. A needs a signed revision. B needs Docker and tests on a different version from the one in use. **Recommended: A** | **G2** |
-| DEC-04 | Which disposable database is G2 run in: a separate one, or `clinova_dev`? | The design requires a disposable database and rolls G2 back by dropping it. This concerns testing, not where `case_store` finally lives | Design lines 1878-1882; freeze record §9; `db/local/baseline.sql` | **A** Separate database. **B** Inside `clinova_dev` | B would put clinical data at risk on rollback, and `verify.sql` would report the new schema as an unexpected change. **Recommended: A** | **G2** |
-| DEC-05 | Does being on the Telegram allowlist mean the user is a pharmacist? | The two identity systems are not linked | `src/api/workflow-service.js:56`; `n8n/build/s01_route_incoming.js:53-60` | **A** No: allowlist means "may test" only. **B** Yes, by operator policy. **C** Link each Telegram ID to a database person | A is safest while only synthetic data is used. C is new design work. **Recommended: A for now** | Linking cases to clinical records or approvals. Not G2 |
-| DEC-06 | Is LIM-01 (the value is not shown before confirming) acceptable beyond synthetic testing? | Users confirm a type, such as "patient or medication observation", without seeing the value | `n8n/build/s43_restricted_status.js:17-20`; OD-3 record line 81 | **A** Keep the frozen behavior. **B** Show the staged value and conflict choices | A keeps values out of replies, but mistakes are harder to notice. B changes the frozen response format and the "no clinical values" rule, so it needs a design revision and privacy review. The user's own message already shows what they typed. **Recommended: A for synthetic testing; revisit before real use** | Real use. Not Stage 2, unless B is wanted in it |
-| DEC-07 | Can a user cancel a staged change? | A mistake blocks the case until it expires | Design line 1191; S2-CF-08 | **A** No: wait or start a new case (frozen design). **B** Add a cancel command | B needs a design revision, and cancelling must raise the revision or add a sequence number. **Recommended: A for Stage 2** | G4 and G5 if B |
-| DEC-08 | May n8n automatically resend the same update after a 503? | Recovery from a lost response needs the same update sent again | Design line 183 cites "OD-2", but OD-2 (line 2099) covers something else; lines 1484-1490 describe retries; Stage 1 forbids them | **A** No automatic retry. **B** At most three attempts with the identical request, as in §11.5, only after Stage 2 receipts exist | With A, the user can still confirm by typing the revision and kind, but a lost `/case_new` reply leaves an unknown case. B is unsafe before receipts exist. **Recommended: B from G5, none before** | **G4** |
-| DEC-09 | Do you accept the design's provisional values for the other 12 open Stage 2 decisions? | G1 is signed, but its evidence list asks for every decision to be resolved, and no signed list was found | Design lines 1874 and 2095-2109 | **A** Accept all as written. **B** Change named ones. **C** Leave open until each gate | This does not reopen G1. Two matter soon: denial limit 10 per minute (OD-1) and 20 live cases (OD-4). **Recommended: A** | G2 housekeeping; G5 and G8 in substance |
-| DEC-10 | How long are clinical records, clinical audit, feedback and stored queries kept, and who may delete them? | No rule exists, and one table can hold patient details | `supabase/migrations/20261031000200_clinical_database.sql:328` | No option is established in the sources | Needs privacy and legal input. **Recommended: decide before real data; forbid real data until then** | Any real data. Not G2 |
-| DEC-11 | Do you authorize a new Stage 2 design revision that resolves DCR-01 to DCR-07? | The design is frozen; any edit needs a new revision and your signature | Freeze record §7 | **A** One revision for all seven, together with DEC-03 if you choose its option A. **B** Separate revisions as each gate approaches. **C** No revision: record each as an accepted defect | A change reopens G1, so G2 would wait for your new signature. DCR-01 to DCR-03 affect the first migration or its proof. **Recommended: A** | **G2** for DCR-01 to DCR-03; later gates for the rest |
+| ID | Question | Decision, 2026-12-29 | Built? | Still blocks |
+|---|---|---|---|---|
+| DEC-01 | May an administrator give themselves the pharmacist role? | **B.** No | No; needs a migration | Relying on any approval |
+| DEC-02 | Must the approver be someone other than the author? | **B.** Yes, a different pharmacist | No; needs a migration | Relying on any approval |
+| DEC-03 | Which database is Stage 2 built and tested on? | **A.** Local PostgreSQL 18 | Needs a signed revision | G2, until signed |
+| DEC-04 | Where does G2 run? | **A.** A separate throwaway database | Not needed before G2 | Nothing |
+| DEC-05 | Does the Telegram allowlist mean "pharmacist"? | **A.** No; it means "may test" | Matches today | Nothing |
+| DEC-06 | May confirmations hide the value? | **A.** Yes, for synthetic testing | Matches today | Real use, until revisited |
+| DEC-07 | Can a user cancel a staged change? | **B.** Yes | No; needs DCR-08 | G4 and G5, until signed |
+| DEC-08 | May n8n resend after a 503? | **B.** Yes, at most three attempts, from G5 | No; needs DCR-04 | G4, until signed |
+| DEC-09 | Accept the 12 values below? | **A.** All accepted as written | Needs copying into the revision | G2, until signed |
+| DEC-10 | How long are clinical tables kept, and who may delete them? | **Partly.** Patient-linked data until discharge; the pharmacist handling the case may delete it | No | Real data. **Open:** drug records, audit, feedback, legal minimum |
+| DEC-11 | Prepare a revision for the design corrections? | **A.** One revision, together with DEC-03 | Not started | G2, until signed |
 
-**The 12 open Stage 2 decisions covered by DEC-09** (design lines 2098-2109):
+**The 12 Stage 2 decisions accepted under DEC-09** (design lines 2098-2109):
 
-| ID | Subject | Design's proposed value | Blocks |
+| ID | Subject | Accepted value | Affects |
 |---|---|---|---|
-| OD-1 | Limit on repeated denials | 10 per 60 seconds, provisional | G5 tuning |
+| OD-1 | Limit on repeated denials | 10 per 60 seconds | G5 tuning |
 | OD-2 | Database check on audit reason codes | Application check only | None |
-| OD-4 | Live cases per actor | 20, provisional | G5 or G8; see DCR-05 |
+| OD-4 | Live cases per actor | 20 | G5 or G8; see DCR-05 |
 | OD-5 | Stronger audit tamper evidence | Accept trust in the owner | None |
 | OD-6 | What runs the purge | External scheduler | G8 |
 | OD-7 | Clear content when a case expires | Keep until purge | None |
@@ -530,19 +530,20 @@ OD-3 is closed: Option A.
 
 ## Corrections needed in the frozen design
 
-Found by reading. **None has been applied.** Every one changes a frozen file, so under freeze record §7 each needs a new revision number, a delta review, new hashes and your signature. [DEC-11](#decision-register) asks for that authority.
+Found by reading. **None has been applied.** Every one changes a frozen file, so under freeze record §7 each needs a new revision number, a delta review, new hashes and your signature. [DEC-11](#decision-register) allows one revision to be prepared; it takes effect only when you sign it.
 
-**DEC-03 does not replace these.** It decides only which database Stage 2 is tested on. Six of the seven are needed whichever way you answer it; DCR-02 is the exception.
+**DEC-03 does not replace these.** It decides only which database Stage 2 is tested on. The answer was A, so DCR-02 applies as well.
 
 | ID | Formerly | Finding and exact location | Effect | Proposed correction | Needed before | Depends on DEC-03? |
 |---|---|---|---|---|---|---|
 | DCR-01 | ENG-01 | Design line 1179 and OD-3 record line 39 say the database keeps `pending_created_at` set or empty with the other pending fields. The table's checks (design lines 397-403) do not include it | The migration as sketched would not enforce its own rule | Add the check | G2 | No |
 | DCR-02 | ENG-02 | Design lines 368 and 1625, and matrix line 58, prove `case_store` is isolated partly by its absence from Supabase's web API settings | Local PostgreSQL has no such API, so that proof shows nothing there | Prove isolation by grants | G2 | **Yes**, needed if A |
 | DCR-03 | ENG-03 | Design line 784 checks table grants only for `clinova_runtime` and `PUBLIC` | A mistaken grant to another role, such as `authenticated`, would go unnoticed. Row-level security hides rows but does not stop `TRUNCATE` | Fail on any unexpected grantee | G2 grant review, G6 check | No |
-| DCR-04 | ENG-04 | Design line 183 cites OD-2 for automatic retries, and matrix line 112 cites OD-1 for the reject command. Neither covers that topic (design lines 2098-2099) | The retry decision has no owner in the design | Correct both references and record DEC-08's answer | G4 | No |
+| DCR-04 | ENG-04 | Design line 183 cites OD-2 for automatic retries, and matrix line 112 cites OD-1 for the reject command. Neither covers that topic (design lines 2098-2099) | The retry decision has no owner in the design | Correct both references, record DEC-08, and name the gate that adds retries to n8n, because they start at G5 and only G4 may touch n8n | G4 | No |
 | DCR-05 | ENG-05 | Design line 2100 and matrix line 331 say OD-4 blocks G5. Design line 1867 and freeze record line 158 say G8 | Unclear when it must be settled | State one gate | G5 | No |
 | DCR-06 | ENG-06 | Design line 1799 defines S2-T-A04, the test that refuses a token. The matrix lists it only as part of a test family (line 42); no requirement row cites it | The key token test could be missed at acceptance | Cite it in S2-CF-04 or S2-ER-01 | G7 | No |
 | DCR-07 | New | The OD-3 record (line 71) requires a new command form and a reply without a token. Work lists for G4 and G7 in design §14.3 mention neither the renderer nor the command form, and G4 is the only gate allowed to touch n8n (matrix line 215). No renderer handling of `rate_limited` is described | Stage 2 confirmations and `rate_limited` would appear as "Service unavailable" | Assign the command and renderer changes to a gate, and release them with G7 | G4 | No |
+| DCR-08 | New, from DEC-07 | An addition, not a defect. Design lines 1191 and 2133 and matrix line 112 (S2-CF-08) say Stage 2 has no reject command | Users need a way out of a mistaken change | Define the cancel command, its reply, audit entry, receipt and matrix rows. It must raise the revision or add a staging sequence | G2 if it changes a table or its allowed values; otherwise G4 | No |
 
 ## Evidence index
 
@@ -568,7 +569,8 @@ Generated from the files at commit `e73cceb`. Numbers are line numbers.
 
 | Field | Value |
 |---|---|
-| Status | **DRAFT — NOT APPROVED** |
-| Decisions made | None. DEC-01 to DEC-11 are unresolved |
-| Approved by | |
-| Date | |
+| Status | **Approved.** This is draft 3; draft 2 is commit `45b9c19` |
+| Decisions made | DEC-01 to DEC-09 and DEC-11. DEC-10 in part |
+| Approved by | Operator, in writing |
+| Date | 2026-12-29 |
+| Not covered | Any code, migration, grant, workflow change, deployment, Stage 2 gate or design revision. No independent review was done |

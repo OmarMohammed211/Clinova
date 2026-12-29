@@ -1,16 +1,16 @@
 # Phase 1 completion and verification report
 
-**DRAFT — NOT APPROVED — REQUIRES OPERATOR REVIEW**
+**Phase 1 approved by the operator on 2026-12-29**
 
-**Date:** 2026-12-29, revised after operator review. **Repository:** commit `e73cceb`, branch `arena/c724e3ea-clinova`, three local commits not pushed.
+**Date:** 2026-12-29, updated with the operator's decisions. **Evidence from:** commit `e73cceb`, branch `arena/c724e3ea-clinova`. Draft 2 was committed and pushed as `45b9c19` at the operator's request.
 
 ## Result
 
-All eight review findings are addressed in the documents. Two leave work that Phase 1 may not do: a missing allowlist test (COR-03) and seven corrections to the frozen design (COR-07). The contract still needs your decisions and approval.
+All eight review findings are addressed in the documents. Two leave work that Phase 1 may not do: a missing allowlist test (COR-03) and seven corrections to the frozen design (COR-07). You have now decided DEC-01 to DEC-09 and DEC-11, and part of DEC-10. You approved the contract on 2026-12-29.
 
-- [Safety contract, draft 2](SAFETY_CONTRACT_DRAFT.md)
+- [Safety contract, draft 3](SAFETY_CONTRACT_DRAFT.md)
 - [Correction register](PHASE1_CORRECTION_REGISTER.md)
-- [Unresolved decision register](SAFETY_CONTRACT_DRAFT.md#decision-register)
+- [Decision record](../decisions/2026-12-29-phase1-safety-decisions.md)
 
 ## Repository baseline
 
@@ -21,12 +21,12 @@ All eight review findings are addressed in the documents. Two leave work that Ph
 | 2026-12-19 10:47:49 | `1980817`, Phase 0 baseline | |
 | 2026-12-29 12:59:33 | `e5c68aa` | Status wording in the Stage 1 record |
 | 2026-12-29 12:59:37 | `9abcd7c` | Local PostgreSQL work: `db/local/`, one new test file, `.env.example`, `README.md`, documents |
-| 2026-12-29 13:00:08 | `e73cceb`, current HEAD | The session report |
+| 2026-12-29 13:00:08 | `e73cceb` | The session report |
 | **2026-12-29 13:08:26** | **Phase 1 request received** | |
 
 **Between the baseline and Phase 1,** 17 files changed. They include a test, local SQL and the `.env.example` template. Nothing changed under `src/`, `supabase/` or `n8n/`, and `package.json` is the same.
 
-**During Phase 1, no commit was made and no tracked file changed:**
+**Up to the commit of draft 2, Phase 1 had made no commit and changed no tracked file.** Commit `45b9c19` and this update contain documents only. The checks below were made before that commit:
 
 | Check | Result |
 |---|---|
@@ -59,25 +59,22 @@ The offline tests use an in-process database or fakes. They do not prove real Po
 | Group | Implemented | Partially implemented | Planned | Unresolved | Total |
 |---|---|---|---|---|---|
 | Safety (SAF) | 7 | 4 | 1 | 0 | 12 |
-| Authentication and authorization (AUTH) | 8 | 3 | 2 | 3 | 16 |
-| Data (DATA) | 3 | 6 | 9 | 1 | 19 |
+| Authentication and authorization (AUTH) | 8 | 4 | 4 | 0 | 16 |
+| Data (DATA) | 3 | 6 | 10 | 0 | 19 |
 | Audit and retention (AUD) | 1 | 2 | 4 | 1 | 8 |
-| Integration (INT) | 7 | 2 | 2 | 1 | 12 |
-| Operations (OPS) | 4 | 6 | 5 | 3 | 18 |
-| **Total** | **30** | **23** | **23** | **9** | **85** |
+| Integration (INT) | 7 | 2 | 3 | 0 | 12 |
+| Operations (OPS) | 4 | 7 | 7 | 0 | 18 |
+| **Total** | **30** | **25** | **29** | **1** | **85** |
 
-Draft 1 had 84 requirements, 35 of them implemented. Five were lowered for weak evidence, SAF-11 was narrowed, and OPS-18 was added. "Implemented" does not mean deployed, production-ready or clinically valid.
+Draft 1 had 84 requirements, 35 of them implemented. In draft 2, five were lowered for weak evidence, SAF-11 was narrowed, and OPS-18 was added. In draft 3, your decisions moved eight from unresolved to planned or partially implemented. No code changed. "Implemented" does not mean deployed, production-ready or clinically valid.
 
-## Unresolved decisions
+## Decisions
 
-All 11 are open.
+Ten of the 11 are made. The full record is in the [decision record](../decisions/2026-12-29-phase1-safety-decisions.md).
 
-| When | Decisions |
-|---|---|
-| Before Stage 2 database work (G2) | **DEC-03** test database · **DEC-04** which disposable database · **DEC-09** the 12 open design decisions · **DEC-11** a design revision for DCR-01 to DCR-07 |
-| Before relying on clinical approvals | **DEC-01** administrators making themselves pharmacists · **DEC-02** independent reviewer |
-| Before the Stage 2 workflow change (G4) | **DEC-07** cancelling a change · **DEC-08** automatic resend |
-| Before real use | **DEC-05** meaning of the allowlist · **DEC-06** hidden values · **DEC-10** clinical record retention |
+**Still open, all before real data (DEC-10):** how long to keep confirmed drug records, clinical audit and feedback, and whether the law requires patient records to be kept after discharge.
+
+**Decided but not built:** administrators cannot make themselves pharmacists (DEC-01), a second pharmacist must approve (DEC-02), cancelling a change (DEC-07) and automatic resend (DEC-08). Today's software still behaves the old way.
 
 ## Discrepancies in other documents
 
@@ -101,8 +98,8 @@ Left unedited, because this phase covers only the Phase 1 documents:
 
 ## Blockers
 
-- **Master plan Phase 2** needs your explicit approval of this contract. No decision above blocks it.
-- **Stage 2 gate G2** needs DEC-03, DEC-04, DEC-09 and DEC-11, then a signed design revision.
+- **Master plan Phase 2** has no blocker.
+- **Stage 2 gate G2** needs a new design revision, prepared under DEC-11 and signed by you. It covers DCR-01 to DCR-08, PostgreSQL 18 and the accepted values.
 
 ## Acceptance checklist
 
@@ -114,17 +111,18 @@ Left unedited, because this phase covers only the Phase 1 documents:
 | API allowlist refusal covered by a repository test | Needs evidence |
 | SAF-11 consistent with the frozen design, with the limitation stated | Pass |
 | Role enforcement separated from independent review | Pass |
-| Administrator self-grant and independent reviewer | Needs operator decision |
+| Administrator self-grant and independent reviewer | Pass: decided, not built |
 | Stage 1 and Stage 2 replies separated; Stage 2 tokens prohibited | Pass |
 | Six tables and receipt storage confirmed | Pass |
 | Design corrections traceable | Pass |
-| Design corrections applied through a signed revision | Needs operator decision |
+| Design corrections applied through a signed revision | Needs operator signature, once prepared |
+| Retention for drug records, clinical audit and feedback | Needs operator decision, before real data |
 | C-01 and C-02 traceable | Pass (AUTH-09, AUTH-10) |
 | Your own PostgreSQL server, and n8n Cloud failure cases | Needs evidence |
 | Independent review of the Phase 1 documents | Needs evidence |
 | Implementation, database, workflow or deployment changes | Not applicable: none authorized or made |
-| Safety contract approval | Needs operator decision |
+| Safety contract approval | Pass: approved 2026-12-29 |
 
 ## Recommendation
 
-The contract is ready for your review again. Phase 1 is **not** marked approved, and Phase 2 has not started.
+Phase 1 is approved. Phase 2 may start with the missing allowlist test (AUTH-06).
