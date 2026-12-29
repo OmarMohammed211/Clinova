@@ -179,6 +179,8 @@ Independently observed at 21:48 on 2026-11-08, without sending a request: a Node
 
 ## Artifact and preservation record
 
+**Update, 2026-12-29:** on the operator's instruction, six local n8n files were permanently deleted: `Clinova Phase 1 Safety Hold.json`, `cloud-current-workflow.json`, `cloud-ready-workflow.json`, `cloud-clean-workflow.json`, `cloud-normal-export.json` and `cloud-stage-import.json`. Each matched its hash recorded in this document just before deletion. They were never in Git and can no longer be checked. The accepted export, `cloud-normal-export-v2.json`, is kept.
+
 The following immutable baselines were re-hashed and **all matched**. These are SHA-256 **file hashes, not HMAC results**:
 
 | File | SHA-256 |

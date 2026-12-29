@@ -10,10 +10,10 @@ The [November 4 runtime report](PHASE1_RUNTIME_TEST_REPORT.md) preserves a succe
 
 ## Build an instance-specific import
 
-Keep the operator-provided **normal** current workflow export as a read-only input. If `n8n/cloud-current-workflow.json` already exists, preserve it and use a separately named protected input. Never export decrypted credentials or retain signed execution data. From the repository root, with a **new** output path:
+Keep the operator-provided **normal** current workflow export as a read-only input. If `n8n/cloud-normal-export-v2.json` already exists, preserve it and use a separately named protected input. Never export decrypted credentials or retain signed execution data. From the repository root, with a **new** output path:
 
 ```powershell
-node n8n/build/cloud-export.mjs --source "n8n/cloud-current-workflow.json" --pharmacist-ids "<numeric Telegram user ID>" --backend-url "https://<safety-api-host>" --output "<new protected output path.json>" --expect-unconfigured-actor
+node n8n/build/cloud-export.mjs --source "n8n/cloud-normal-export-v2.json" --pharmacist-ids "<numeric Telegram user ID>" --backend-url "https://<safety-api-host>" --output "<new protected output path.json>" --expect-unconfigured-actor
 ```
 
 `--pharmacist-ids` and optional `--query-ids` accept comma-separated canonical positive user IDs, up to 20 digits. The default output is `n8n/cloud-ready-workflow.json` (Git-ignored). Existing outputs are never overwritten; choose a new protected location outside Git rather than changing ignore rules or deleting earlier exports. The builder starts from the canonical seven-node graph and copies only unambiguous `{ id, name }` references, including Header Auth and Crypto v2 HMAC references from suffixed imports. It never copies the downloaded graph, credentials' data or pins. Conflicting selections fail rather than being guessed.
