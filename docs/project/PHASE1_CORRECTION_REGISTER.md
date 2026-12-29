@@ -14,12 +14,12 @@
 | COR-04 | SAF-11 conflicts with DEC-06 | The frozen design never shows the value being confirmed | SAF-11 narrowed to case, revision and type. The gap is recorded as LIM-01. DEC-06 asks only whether that is acceptable beyond synthetic testing | Closed. DEC-06 decided: A |
 | COR-05 | Clinical approval | The pharmacist role is enforced; independent review is not | Section D separates the two. AUTH-13 covers the role, AUTH-15 independence | Closed. DEC-01 and DEC-02 decided: B |
 | COR-06 | Stage 1 and Stage 2 replies mixed together | Draft 1 had one combined list | Section I now has two contracts, with rules against generating, transmitting, storing or accepting tokens in Stage 2 | Closed |
-| COR-07 | ENG-01 to ENG-06 need their own identifiers | All six change frozen files. Only one depends on DEC-03 | Renamed DCR-01 to DCR-06 with exact lines and gates. New DEC-11 and OPS-18 | Documentation closed. **Design not corrected** |
+| COR-07 | ENG-01 to ENG-06 need their own identifiers | All six change frozen files. Only one depends on DEC-03 | Renamed DCR-01 to DCR-06 with exact lines and gates. New DEC-11 and OPS-18 | Closed. Design corrected in revision 8 |
 | COR-08 | Six tables and receipt storage | Six confirmed. Receipts are rows in `case_store.case_events` | Section G lists each table and the receipt columns by line | Closed |
 
 ## Design corrections
 
-None has been applied. All eight need a signed Stage 2 revision ([DEC-11](SAFETY_CONTRACT_DRAFT.md#decision-register)). Full detail is in the [contract](SAFETY_CONTRACT_DRAFT.md#corrections-needed-in-the-frozen-design).
+All eight are resolved in [design revision 8](../designs/phase-1.5-stage2-persistent-case-storage-rev8.md) and matrix revision 3, approved 2026-12-29. That revision also adds DCR-09 and RP-14. None is built. Full detail is in the [contract](SAFETY_CONTRACT_DRAFT.md#corrections-needed-in-the-frozen-design).
 
 | ID | Formerly | Subject | Needed before | Depends on DEC-03? |
 |---|---|---|---|---|

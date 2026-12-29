@@ -8,7 +8,7 @@
 
 The operator approved the Phase 0 baseline on 2026-12-29, together with this choice:
 
-- **Chosen:** keep the frozen Stage 2 design (revision 7, matrix revision 2), including OD-3 Option A: no confirmation token. The master plan is the overall roadmap; the [eight Stage 2 gates](../designs/phase-1.5-stage2-design-freeze.md) govern how persistence is built.
+- **Chosen:** keep the frozen Stage 2 design (revision 7, matrix revision 2), including OD-3 Option A: no confirmation token. *Replaced on 2026-12-29 by design revision 8 and matrix revision 3, which keep OD-3.* The master plan is the overall roadmap; the [eight Stage 2 gates](../designs/phase-1.5-stage2-design-freeze.md) govern how persistence is built.
 - **Rejected:** reopening the design to follow the master plan's Phase 5 summary, which describes earlier drafts (hashed tokens, five tables). That would need a new revision and sign-off.
 - **Security effect:** no confirmation credential is generated, sent or stored once Stage 2 is built. Today's in-memory service still uses plaintext tokens.
 - **Not authorized by this approval:** migrations, role or grant changes, workflow publication, deployment, or any gate beyond those already recorded.
@@ -24,7 +24,7 @@ The operator approved the Phase 0 baseline on 2026-12-29, together with this cho
 | OpenAI extraction adapter | Present, not connected |
 | Clinical database migrations | Written; not used by the safety API. Run unchanged on local PostgreSQL, except for the pgvector line |
 | Local PostgreSQL setup | Built and tested on a disposable 18.6 server; not yet run on the operator's server. See the [guide](../local-postgresql.md) and [decision](../decisions/2026-12-29-local-postgresql.md) |
-| Persistent cases (Stage 2) | Design frozen; G1 closed, G2 authorized and not started; no code |
+| Persistent cases (Stage 2) | Design revision 8 and matrix revision 3 approved 2026-12-29. G1 reopened, its new closure not signed; G2 suspended; no code |
 
 ## Evidence
 
@@ -48,7 +48,7 @@ Run on Windows, Node 24.20.0, npm 11.19.0.
 |---|---|
 | HEAD `e9bc684` | Later commits on this branch add documents, local PostgreSQL files, tests and the Phase 2 readiness fix |
 | Recorded file hashes | 10 of 12 checked match. The Stage 1 design differs only in its status line (Proposed to Accepted); `.gitignore` gained entries |
-| Stage 2 drafts are unapproved | Revision 7 approved and G1 signed 2026-11-10; current hashes match the freeze record |
+| Stage 2 drafts are unapproved | Revision 7 approved and G1 signed 2026-11-10; revision 8 approved 2026-12-29. Hashes match the freeze record |
 | Hashed confirmation tokens | No token (OD-3) |
 | Five case tables | Six, including `denial_counters` |
 
@@ -58,10 +58,10 @@ Run on Windows, Node 24.20.0, npm 11.19.0.
 2. Signed Cloud failure paths and preflight teardown have no recorded evidence.
 3. The readiness check covers `auth` but skips the other Supabase-internal schemas, and does not check rights to run functions. Gate G6 covers those schemas.
 4. The readiness check requires zero table privileges, so case-table grants stop the API from starting until gate G6 replaces it.
-5. A lost confirmation token blocks changes to that case until it expires; no command cancels a pending change.
+5. A lost confirmation token blocks changes to that case until it expires; no command cancels a pending change. Revision 8 designs one; it is not built.
 6. `supabase/.temp` links this checkout to a cloud project. Confirm the target before any Supabase CLI command, and use local-only commands for G2.
 7. The PostgreSQL 18 service on port 5432 is the new local target. It listens on all network interfaces; the guide has an optional step to limit it.
-8. The frozen Stage 2 design names Supabase on PostgreSQL 17 as its test environment. It needs a signed revision before G2.
+8. G2 waits for the operator to sign a new G1 closure against revision 8. It then needs a separate throwaway PostgreSQL 18 server.
 9. `main` holds only the initial commit. No CI exists.
 
 ## Next steps
@@ -69,5 +69,5 @@ Run on Windows, Node 24.20.0, npm 11.19.0.
 1. Phase 1: done. The [safety contract](SAFETY_CONTRACT_DRAFT.md) was approved on 2026-12-29.
 2. Phase 2: [review](PHASE2_STAGE1_REVIEW.md) and corrections done. The operator accepted the Stage 1 baseline on 2026-12-29, at `0a19440`.
 3. Phase 4: the operator runs the [local PostgreSQL guide](../local-postgresql.md), including both live checks.
-4. Phases 5 and 6: confirm the frozen design, then build gate by gate from G2.
+4. Phases 5 and 6: sign the new G1 closure, then build gate by gate from G2.
 5. Phase 3: n8n Cloud preflight, required before G4.

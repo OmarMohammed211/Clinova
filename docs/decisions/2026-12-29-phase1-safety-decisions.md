@@ -45,3 +45,14 @@ Real patient data stays forbidden (OD-10).
 - **DEC-02:** drafts can be edited by any pharmacist. If "author" means only the first writer, someone could rewrite a draft and approve their own changes. The assistant proposes counting everyone who edited it. Feedback review has the same gap and was not part of the question.
 - **DEC-07:** the frozen design (line 1191) says a cancel must raise the case revision or add a staging sequence, so an old confirmation cannot apply to a new change.
 - **DEC-08:** retries begin at G5, but G4 is the only gate allowed to touch n8n (matrix line 215). The revision must say which gate adds them.
+
+## Later answers, 2026-12-29: Stage 2 revision 8
+
+The operator answered 14 review points on the revision ("all recommended, except RP-07 = B") and then approved design revision 8 and matrix revision 3. The full list is in the [revision 8 draft](../designs/phase-1.5-stage2-revision8-DRAFT.md#2-review-points-answered). What changes or extends the decisions above:
+
+- **DEC-04, clarified:** G2 runs on a separate throwaway PostgreSQL 18 **server**, not only a separate database, so no roles or credentials stay on the operator's server.
+- **DEC-07:** the command is `cancel <revision>`. It raises the revision, and the user must reconcile again before `assess`.
+- **DEC-08, confirmed:** three attempts in all, the first request and two resends, waiting 250 ms and 1 000 ms. G4 builds this; G7 publishes it.
+- **DEC-11, extended:** the revision also covers DCR-08, DCR-09 (`MAINTAIN`) and RP-14 (the service may not update `expires_at`).
+
+The approval reopened G1. **The new G1 closure is not signed, so G2 may not start.**

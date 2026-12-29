@@ -14,4 +14,4 @@
 
 **Tests affected.** `tests/database/local-setup.test.js` and `db/local/verify.sql` are new; `npm run test:postgres` now also has PostgreSQL 18.6 evidence. See the [current state](../project/CURRENT_STATE.md).
 
-**Not decided here.** The frozen Stage 2 design names Supabase on PostgreSQL 17 as its test environment. Changing it needs a new revision and sign-off before G2.
+**Not decided here.** The frozen Stage 2 design names Supabase on PostgreSQL 17 as its test environment. Changing it needs a new revision and sign-off before G2. *Done later the same day: design revision 8.*

@@ -11,7 +11,7 @@
 **Precedence.** If sources disagree:
 
 1. Written operator decisions, newest first.
-2. The frozen Stage 2 pair: [design revision 7](../designs/phase-1.5-stage2-persistent-case-storage.md) and [matrix revision 2](../designs/phase-1.5-stage2-acceptance-matrix.md). Only a new signed revision changes them.
+2. The frozen Stage 2 pair: [design revision 8](../designs/phase-1.5-stage2-persistent-case-storage-rev8.md) and [matrix revision 3](../designs/phase-1.5-stage2-acceptance-matrix-rev3.md), approved 2026-12-29. Only a new signed revision changes them. **Design and matrix line numbers in this contract refer to the superseded [revision 7](../designs/phase-1.5-stage2-persistent-case-storage.md) and [matrix 2](../designs/phase-1.5-stage2-acceptance-matrix.md)**, which are kept unchanged.
 3. The accepted [Stage 1 design](../designs/phase-1.5-stage1-actor-assertion-postgres-foundation.md) and [verification record](../phase1.5-stage1-verification.md).
 4. This contract, once approved.
 5. Other documents. The [master plan](../CLINOVA_Master_Rebuild_Plan.md) is a roadmap and cannot override items 1 to 3.
@@ -192,7 +192,7 @@ This contract adds no clinical rule. Enabling any row marked "None" or "Not auth
 | State | Allowed next step | Not allowed |
 |---|---|---|
 | Idle | Stage one change | Confirm |
-| Staged | Confirm it; or the case expires. Cancel, once DCR-08 is signed and built | Stage another change. Cancel, until then |
+| Staged | Confirm it; or the case expires. Cancel, once DCR-08 is built | Stage another change. Cancel, until then |
 | Applied | Stage again at the new revision | Confirm the same change again |
 | Expired | Purge | Anything else, including confirming |
 | Purged | None | None |
@@ -216,7 +216,7 @@ This contract adds no clinical rule. Enabling any row marked "None" or "Not auth
 **The lost-token problem splits in two:**
 
 - *The token was lost.* This **becomes obsolete** in Stage 2: there is no token, and the user already knows the revision and what they staged.
-- *A staged change blocks the case and cannot be cancelled.* This **remains today**: a mistaken change can only be confirmed or left to expire. The operator has decided to add a cancel command ([DEC-07](#decision-register)), which the frozen design does not have. It needs DCR-08.
+- *A staged change blocks the case and cannot be cancelled.* This **remains today**: a mistaken change can only be confirmed or left to expire. The operator has decided to add a cancel command ([DEC-07](#decision-register)), which design revision 8 now specifies (DCR-08). It is not built.
 
 Two related facts are easy to miss:
 
@@ -310,7 +310,7 @@ The Stage 1 classes stay, with two changes: `rate_limited` is added with `retry_
 | Store | No token or token-hash column. A receipt containing one breaks a constraint. `confirmation_fingerprint` stays empty | Design lines 414, 467 and 513 |
 | Accept | The command takes a revision and kind, not a token. A response containing a token is rejected as invalid | OD-3 record, lines 71 and 75-76; S2-T-A04 |
 
-These are requirements on Stage 2, not a description of today's system. The two contracts must not be mixed. No gate in the frozen design is assigned the renderer change, so without [DCR-07](#corrections-needed-in-the-frozen-design) today's renderer would answer every Stage 2 confirmation with "Service unavailable".
+These are requirements on Stage 2, not a description of today's system. The two contracts must not be mixed. Revision 8 assigns the renderer change to G4 and its release to G7 ([DCR-07](#corrections-needed-in-the-frozen-design)). Until then, today's renderer would answer every Stage 2 confirmation with "Service unavailable".
 
 ### Both stages
 
@@ -486,10 +486,10 @@ Implemented never means deployed, production-ready or clinically valid. `S2-…`
 | OPS-12 | The target is confirmed before any database or Supabase command | Prevents changing the wrong system | CURRENT_STATE item 6 | Partially implemented | T: LOCAL-02, setup refuses other databases. The cloud link remains | Target recorded before each operation | All |
 | OPS-13 | Every credential has a named holder and a rotation procedure | Speeds up incident response | S2-OP-04 | Planned | I: a Stage 1 rotation procedure exists; no inventory of holders | Inventory reviewed | G8 |
 | OPS-14 | Security, clinical and privacy reviews are complete before any deployment with real users | None has been done for that purpose | clinical-safety.md; architecture.md | Planned | None | Signed reviews | Before deployment |
-| OPS-15 | A signed Stage 2 revision names local PostgreSQL 18 as the test database before G2 starts | The frozen design names a different one | DEC-03; freeze record §7 | Planned | I: design §1.3, §13.2 | Signed revision with new hashes. Separate from OPS-18 | Before G2 |
-| OPS-16 | Every other open Stage 2 decision has a signed resolution or an accepted deferral | The design's own G1 evidence asks for it | DEC-09; design §14.3; S2-GT-02 | Partially implemented | I: all 12 accepted in the [decision record](../decisions/2026-12-29-phase1-safety-decisions.md); not yet in a signed revision | The signed revision lists each decision | Before G2 |
+| OPS-15 | A signed Stage 2 revision names local PostgreSQL 18 as the test database before G2 starts | The frozen design names a different one | DEC-03; freeze record §7 | Implemented | I: design revision 8 and matrix revision 3, approved 2026-12-29; hashes in the freeze record | Signed revision with new hashes. Separate from OPS-18 | Before G2 |
+| OPS-16 | Every other open Stage 2 decision has a signed resolution or an accepted deferral | The design's own G1 evidence asks for it | DEC-09; design §14.3; S2-GT-02 | Implemented | I: design revision 8 and matrix revision 3, approved 2026-12-29; hashes in the freeze record | The signed revision lists each decision | Before G2 |
 | OPS-17 | The `postgres` login is used only for setup and maintenance | It bypasses every rule | Local PostgreSQL decision | Partially implemented | I: the guide says so; nothing enforces it | Operator confirms the practice; API refuses that login | Local database |
-| OPS-18 | The design changes DCR-01 to DCR-08 are resolved in a signed Stage 2 revision, each before the gate it affects | Building from a known-wrong design repeats its errors | DEC-07, DEC-11; freeze record §7 | Planned | I: the lines cited in each DCR | Signed revision; new hashes recorded and affected matrix rows rechecked | Per DCR |
+| OPS-18 | The design changes DCR-01 to DCR-09 and RP-14 are resolved in a signed Stage 2 revision, each before the gate it affects | Building from a known-wrong design repeats its errors | DEC-07, DEC-11; freeze record §7 | Implemented | I: design revision 8 and matrix revision 3, approved 2026-12-29; hashes in the freeze record | Signed revision; new hashes recorded and affected matrix rows rechecked | Per DCR |
 
 ## Decision register
 
@@ -499,15 +499,15 @@ Ten decisions are made and DEC-10 is partly made. The full record, including the
 |---|---|---|---|---|
 | DEC-01 | May an administrator give themselves the pharmacist role? | **B.** No | No; needs a migration | Relying on any approval |
 | DEC-02 | Must the approver be someone other than the author? | **B.** Yes, a different pharmacist | No; needs a migration | Relying on any approval |
-| DEC-03 | Which database is Stage 2 built and tested on? | **A.** Local PostgreSQL 18 | Needs a signed revision | G2, until signed |
-| DEC-04 | Where does G2 run? | **A.** A separate throwaway database | Not needed before G2 | Nothing |
+| DEC-03 | Which database is Stage 2 built and tested on? | **A.** Local PostgreSQL 18 | Yes, revision 8 | Nothing |
+| DEC-04 | Where does G2 run? | **A.** A separate throwaway database; clarified 2026-12-29 to a separate throwaway server | Yes, revision 8 | Nothing |
 | DEC-05 | Does the Telegram allowlist mean "pharmacist"? | **A.** No; it means "may test" | Matches today | Nothing |
 | DEC-06 | May confirmations hide the value? | **A.** Yes, for synthetic testing | Matches today | Real use, until revisited |
-| DEC-07 | Can a user cancel a staged change? | **B.** Yes | No; needs DCR-08 | G4 and G5, until signed |
-| DEC-08 | May n8n resend after a 503? | **B.** Yes, at most three attempts, from G5 | No; needs DCR-04 | G4, until signed |
-| DEC-09 | Accept the 12 values below? | **A.** All accepted as written | Needs copying into the revision | G2, until signed |
+| DEC-07 | Can a user cancel a staged change? | **B.** Yes | Yes, revision 8 | Nothing |
+| DEC-08 | May n8n resend after a 503? | **B.** Yes, at most three attempts, from G5 | Yes, revision 8 | Nothing |
+| DEC-09 | Accept the 12 values below? | **A.** All accepted as written | Yes, revision 8 | Nothing |
 | DEC-10 | How long are clinical tables kept, and who may delete them? | **Partly.** Patient-linked data until discharge; the pharmacist handling the case may delete it | No | Real data. **Open:** drug records, audit, feedback, legal minimum |
-| DEC-11 | Prepare a revision for the design corrections? | **A.** One revision, together with DEC-03 | Not started | G2, until signed |
+| DEC-11 | Prepare a revision for the design corrections? | **A.** One revision, together with DEC-03 | Yes, revision 8 | Nothing |
 
 **The 12 Stage 2 decisions accepted under DEC-09** (design lines 2098-2109):
 
@@ -515,7 +515,7 @@ Ten decisions are made and DEC-10 is partly made. The full record, including the
 |---|---|---|---|
 | OD-1 | Limit on repeated denials | 10 per 60 seconds | G5 tuning |
 | OD-2 | Database check on audit reason codes | Application check only | None |
-| OD-4 | Live cases per actor | 20 | G5 or G8; see DCR-05 |
+| OD-4 | Live cases per actor | 20 | G5 |
 | OD-5 | Stronger audit tamper evidence | Accept trust in the owner | None |
 | OD-6 | What runs the purge | External scheduler | G8 |
 | OD-7 | Clear content when a case expires | Keep until purge | None |
@@ -530,7 +530,7 @@ OD-3 is closed: Option A.
 
 ## Corrections needed in the frozen design
 
-Found by reading. **None has been applied.** Every one changes a frozen file, so under freeze record §7 each needs a new revision number, a delta review, new hashes and your signature. [DEC-11](#decision-register) allows one revision to be prepared; it takes effect only when you sign it.
+Found by reading. **All are resolved in design revision 8 and matrix revision 3, which the operator approved on 2026-12-29** ([freeze record](../designs/phase-1.5-stage2-design-freeze.md)). None is built. G2 still waits for a new G1 closure. The table describes revision 7.
 
 **DEC-03 does not replace these.** It decides only which database Stage 2 is tested on. The answer was A, so DCR-02 applies as well.
 
@@ -544,6 +544,8 @@ Found by reading. **None has been applied.** Every one changes a frozen file, so
 | DCR-06 | ENG-06 | Design line 1799 defines S2-T-A04, the test that refuses a token. The matrix lists it only as part of a test family (line 42); no requirement row cites it | The key token test could be missed at acceptance | Cite it in S2-CF-04 or S2-ER-01 | G7 | No |
 | DCR-07 | New | The OD-3 record (line 71) requires a new command form and a reply without a token. Work lists for G4 and G7 in design §14.3 mention neither the renderer nor the command form, and G4 is the only gate allowed to touch n8n (matrix line 215). No renderer handling of `rate_limited` is described | Stage 2 confirmations and `rate_limited` would appear as "Service unavailable" | Assign the command and renderer changes to a gate, and release them with G7 | G4 | No |
 | DCR-08 | New, from DEC-07 | An addition, not a defect. Design lines 1191 and 2133 and matrix line 112 (S2-CF-08) say Stage 2 has no reject command | Users need a way out of a mistaken change | Define the cancel command, its reply, audit entry, receipt and matrix rows. It must raise the revision or add a staging sequence | G2 if it changes a table or its allowed values; otherwise G4 | No |
+| DCR-09 | New, from Phase 2 finding D-01 | The privilege matrix (design lines 659-692) does not mention `MAINTAIN` | Someone could be given the right to lock case tables unnoticed | Deny it to the runtime and purge roles | G6 | No |
+| RP-14 | New, from the revision 8 draft | Design line 698 lets the service update `expires_at`, though nothing does | A faulty service could keep a case alive | Remove the permission | G2 | No |
 
 ## Evidence index
 

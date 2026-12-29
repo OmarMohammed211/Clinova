@@ -6,14 +6,23 @@
 
 ## 1. Frozen artifacts
 
-**Authoritative pair (current).**
+**Authoritative pair (current), approved 2026-12-29.**
+
+| Artifact | Revision | SHA-256 | Bytes | Lines |
+|---|---|---|---|---|
+| `docs/designs/phase-1.5-stage2-persistent-case-storage-rev8.md` | 8 | `F7729534BC4BCC423EA8A1CFBD16A9E25B30812F971B74152B834B8D7FB3591A` | 207 500 | 2 279 |
+| `docs/designs/phase-1.5-stage2-acceptance-matrix-rev3.md` | 3 | `459DBD610DEB597E0C19CA313377C69AA7638944C0090F55EBAB867B5AB5CF88` | 38 422 | 343 |
+
+The exact changes from the pair below are in `docs/designs/phase-1.5-stage2-revision8-DRAFT.md`.
+
+**Superseded 2026-12-29, preserved in place.** Records written before that date cite these files and their line numbers.
 
 | Artifact | Revision | SHA-256 | Bytes | Lines |
 |---|---|---|---|---|
 | `docs/designs/phase-1.5-stage2-persistent-case-storage.md` | 7 | `CF362D271AAA8F95ED8CE20ED4AEDF80C8EBDEF54CAC890B6A5A382EA82B7CE4` | 193 293 | 2 180 |
 | `docs/designs/phase-1.5-stage2-acceptance-matrix.md` | 2 | `341A870DA2DDB86AD5C7C2BD748A614B3E2E9186B60FEBCD5A3E3D6126355B69` | 36 106 | 341 |
 
-**Superseded pair, bytes preserved.** These are no longer authoritative, but the review record refers to them and they must remain verifiable at their original hashes.
+**Superseded 2026-11-10, bytes preserved.** These are no longer authoritative, but the review record refers to them and they must remain verifiable at their original hashes.
 
 | Artifact | Revision | SHA-256 | Preserved at |
 |---|---|---|---|
@@ -24,11 +33,11 @@ The revision-6/1 bytes were copied before revision 7/2 was written, and the copi
 
 A byte difference from a current hash means the freeze was broken, whatever the diff says. The working draft at `egm_stage2_design/design_draft.md` is **not** frozen; it is workspace history and carries no authority.
 
-**Verification status.** Every hash above was computed by the author and reported to the operator. The operator acknowledged the revision-6/1 freeze **on the basis of that report and has not independently verified the files or their hashes** (2026-11-10). The revision-7/2 pair carries the same status: recorded, independently unverified. Either party may verify with:
+**Verification status.** Every hash above was computed by the author and reported to the operator. The operator acknowledged the revision-6/1 freeze **on the basis of that report and has not independently verified the files or their hashes** (2026-11-10). The revision-7/2 pair carries the same status: recorded, independently unverified. The revision-8/3 hashes were also computed by the author; the operator approved them on 2026-12-29 without stating whether they had checked them. Either party may verify with:
 
 ```powershell
-Get-FileHash docs/designs/phase-1.5-stage2-persistent-case-storage.md, `
-              docs/designs/phase-1.5-stage2-acceptance-matrix.md -Algorithm SHA256
+Get-FileHash docs/designs/phase-1.5-stage2-persistent-case-storage-rev8.md, `
+              docs/designs/phase-1.5-stage2-acceptance-matrix-rev3.md -Algorithm SHA256
 ```
 
 A mismatch is a broken freeze, not a clerical error.
@@ -41,7 +50,7 @@ These four lines are the only permitted summary of Stage 2. They are not interch
 
 | Statement | Current value |
 |---|---|
-| Design approved | **Yes** — operator approval of revision 6, section by section, 2026-11-10; amended to revision 7 by the OD-3 decision |
+| Design approved | **Yes** — operator approval of revision 6, section by section, 2026-11-10; amended to revision 7 by the OD-3 decision, and to revision 8 by the approval of 2026-12-29 |
 | Implementation accepted | **No** — not started, not authorized |
 | Requirements verified | **None** — 0 of 116 rows accepted; no test has been run |
 | Clinical readiness | **Explicitly out of scope** — synthetic data only; clinical recommendations remain disabled |
@@ -51,7 +60,7 @@ A green automated suite would change only "requirements verified" for the rows i
 ## 3. Non-negotiables carried forward
 
 1. **OD-3 was decided in writing, and stays decided unless re-opened in writing.** Option A (A-plain) was recorded on 2026-11-10 by Omar Mohammed. No implementation may re-open it, silently re-select it, or partially apply it: H1–H3 are one coupled change, and a comment that changes behaviour when copied is a breach.
-2. **G1 closes explicitly after the OD-3 decision.** The decision is recorded and G1 is **closed** (2026-11-10, §9). Design approval still did not authorize coding on its own: G1 was a separate signed act, and it authorizes G2 only.
+2. **G1 closes explicitly after the OD-3 decision.** The decision is recorded and G1 was **closed** on 2026-11-10 for revision 7, and **reopened** by revision 8 on 2026-12-29 (§9). Design approval still did not authorize coding on its own: G1 was a separate signed act, and it authorizes G2 only.
 3. **RR-1 and RR-2 stay in the implementation risk register.** The runtime credential can impersonate any actor through the actor GUC; the owner can rewrite audit. An exact privilege matrix does not reduce either.
 4. **The eight gates stay sequential.** Automated tests cannot substitute for database, workflow, cloud or operational evidence. G3 proves the tests can fail; G8 requires a live acceptance run and an induced alert.
 5. **The historical baseline stays untouched.** New work cites the frozen pair, never the baseline.
@@ -143,20 +152,45 @@ Silent edits are not permitted, including "just a comment" — H2 is exactly a c
 | 2026-11-10 | Matrix rows `S2-CF-02`, `S2-CF-03`, `S2-CF-04`, `S2-CF-07`, `S2-OD-02` re-issued; counts 85 test / 29 review / 2 partial / 0 blocked; no row marked satisfied | Author |
 | 2026-11-10 | G1 closure **prepared and unsigned**. G2 and all implementation remain unauthorized | Author |
 | 2026-11-10 | **G1 signed and closed** by the operator against design revision 7 and matrix revision 2; signature recorded in `phase-1.5-stage2-od3-decision.md` §6. Signed on the author's report, without independent hash verification. **G2 authorized; G3–G8 and implementation remain unauthorized** | Operator |
+| 2026-12-29 | Design revision 8 and matrix revision 3 issued as new files; revision 7 and matrix 2 unchanged in place. Counts 86 test / 28 review / 2 partial / 0 blocked; 116 rows; no row accepted | Author, on operator instruction |
+| 2026-12-29 | **Revision 8 and matrix 3 approved** as the authoritative pair, replacing revision 7 and matrix 2. Signed "omar". Whether the operator checked the hashes was not stated, so this record does not claim it | Operator, in writing |
+| 2026-12-29 | **G1 reopened** by that approval. The new G1 closure is not signed, so G2's authorization is suspended | Operator, recorded by author |
 
 ## 9. Gate status
 
 | Gate | Status | Evidence |
 |---|---|---|
-| G1 Design freeze | **Closed** 2026-11-10 | Signed closure in `phase-1.5-stage2-od3-decision.md` §6; hashes in §1 above |
-| G2 Schema, roles and policies | **Authorized, not started** | Requires a disposable database; produces the forward-only migration and its privilege-negative evidence |
+| G1 Design freeze | **Reopened** 2026-12-29 by revision 8. New closure **not signed** | The 2026-11-10 closure (`phase-1.5-stage2-od3-decision.md` §6) covered revision 7 and matrix 2 only |
+| G2 Schema, roles and policies | **Suspended** until G1 closes again; not started | Requires a separate throwaway PostgreSQL 18 server; produces the forward-only migration and its privilege-negative evidence |
 | G3 Verification harness | Not authorized | Must follow G2 |
 | G4 Ingress v2 | Not authorized | OD-3 grammar is now fixed: `confirm <revision> <kind>` |
 | G5 Repository | Not authorized | Follows G3 |
 | G6 Readiness replacement | Not authorized | Must reproduce the old policy failing |
 | G7 HTTP envelope | Not authorized | Tokenless `confirmation_required`; reject a token if present |
-| G8 Operational activation | Not authorized | OD-4 and OD-6 still open |
+| G8 Operational activation | Not authorized | OD-6 is decided (external scheduler) but not yet in place. OD-4 is decided and belongs to G5 |
 
 G1 authorizes G2 only. A closed G1 is not an implementation acceptance, and it changes nothing in the status vocabulary of §2.
 
 **One deliberate staleness.** The frozen design's status line (line 4 of revision 7) says "G1 closure pending operator signature", because that was true when revision 7 was issued and hashed. It is not edited now: changing a frozen artifact to record a later event would invalidate the hash the operator signed against. The closure is recorded in the two mutable registers — `phase-1.5-stage2-od3-decision.md` §6 and §9 here. Read the design's line 4 as the issue-time state, not the current one.
+
+The same applies to revision 8 and matrix 3: their status lines say they were issued for approval. The approval is recorded in §8.
+
+## 10. Decisions at the reopening of G1
+
+The design (§14.3) asks for a list of every decision at G1. All 13 are decided.
+
+| Decision | Value | Decided |
+|---|---|---|
+| OD-3 | Option A: no confirmation token | 2026-11-10 |
+| OD-1 | 10 denials per 60 seconds | 2026-12-29 (DEC-09) |
+| OD-2 | Reason codes checked by the application only | 2026-12-29 (DEC-09) |
+| OD-4 | 20 live cases per actor, enforced at G5 | 2026-12-29 (DEC-09, RP-05) |
+| OD-5 | Accept trust in the owner for audit | 2026-12-29 (DEC-09) |
+| OD-6 | External purge scheduler | 2026-12-29 (DEC-09) |
+| OD-7 | Keep content until purge | 2026-12-29 (DEC-09) |
+| OD-8 | Detect failed purges by absence | 2026-12-29 (DEC-09) |
+| OD-9 | Emergency audit reading by an owner session | 2026-12-29 (DEC-09) |
+| OD-10 | Real data and clinical output stay disabled | 2026-12-29 (DEC-09) |
+| OD-11 | Formalize data handling before real data | 2026-12-29 (DEC-09) |
+| OD-12 | Static allowlist | 2026-12-29 (DEC-09) |
+| OD-13 | Hard cutover for key rotation | 2026-12-29 (DEC-09) |
