@@ -1,5 +1,7 @@
 # Supabase setup and approval boundaries
 
+> **Not the current local setup.** Local development uses [plain PostgreSQL with pgAdmin](local-postgresql.md). This page is kept for a possible return to Supabase.
+
 Review [database architecture](database.md) first. Stage 1 is schema-free: it does not apply migrations, reset databases or grant clinical-table access. Its [out-of-band runtime-role procedure](phase1.5-stage1-runbook.md#4-local-database-provisioning--operator-only) requires an operator-approved disposable local stack and a password set interactively. Migration authority must never enter the backend environment.
 
 After that provisioning, inject only protected runtime connection settings and run `npm run test:postgres` explicitly. `npm test` stays offline. The live suite fails on missing configuration and refuses non-loopback targets. On 2026-11-08 it passed 1/1 on the local stack (`psql 17.11`, `server_version_num=170011`), including role policy, actor cleanup, denial and recycling; the operator negatives passed 15/15 and Stage 1 was accepted the same day. See [current evidence](phase1.5-stage1-verification.md).

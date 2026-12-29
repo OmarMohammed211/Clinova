@@ -123,6 +123,8 @@ HMAC proves a trusted workflow's statement, not a native Telegram signature. A c
 
 ## 4. Local database provisioning — operator only
 
+> For the current local server, use [Local PostgreSQL with pgAdmin](local-postgresql.md) instead of the provisioning steps here. The authority rules, live-suite checks and negative cases below still apply.
+
 The checked-in configuration specifies Postgres major 17, direct port 54322 and a disabled local pooler. Confirm the **running** database, port, version, stack identity and disposable-data scope before acting. Do not print `supabase status` secret output or inspect credential files for diagnostics. A configured value is not proof that that server is running.
 
 Keep migration authority (`postgres` on local Supabase; a separate migrator elsewhere) out of the safety environment. Existing clinical migrations and their Auth/PostgREST roles are a separate system. Stage 1 makes no schema migration and grants no clinical/case-table access.

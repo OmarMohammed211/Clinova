@@ -1,0 +1,73 @@
+# CLINOVA current state
+
+**Observed:** 2026-12-29 at commit `1980817`, branch `arena/c724e3ea-clinova`. Update this file as findings change; the [master plan](../CLINOVA_Master_Rebuild_Plan.md) stays stable.
+
+**Boundary:** synthetic data only. Clinical recommendations are disabled. Nothing here establishes clinical validity or production readiness.
+
+## Baseline decision
+
+The operator approved the Phase 0 baseline on 2026-12-29, together with this choice:
+
+- **Chosen:** keep the frozen Stage 2 design (revision 7, matrix revision 2), including OD-3 Option A: no confirmation token. The master plan is the overall roadmap; the [eight Stage 2 gates](../designs/phase-1.5-stage2-design-freeze.md) govern how persistence is built.
+- **Rejected:** reopening the design to follow the master plan's Phase 5 summary, which describes earlier drafts (hashed tokens, five tables). That would need a new revision and sign-off.
+- **Security effect:** no confirmation credential is generated, sent or stored once Stage 2 is built. Today's in-memory service still uses plaintext tokens.
+- **Not authorized by this approval:** migrations, role or grant changes, workflow publication, deployment, or any gate beyond those already recorded.
+
+## What exists
+
+| Area | State |
+|---|---|
+| Stage 1 signed ingress and Postgres foundation | Implemented; operator accepted 2026-11-08. `src`, `tests`, `supabase`, `package.json` and the canonical workflow are unchanged since `e9bc684` |
+| Safety API and case commands | Working; cases and replay history are in memory and lost on restart |
+| Renal estimates, RxNorm, OpenFDA/DailyMed search | Implemented; tested with mocks, not clinically validated |
+| Interaction engine | Logic only; no data source configured |
+| OpenAI extraction adapter | Present, not connected |
+| Clinical database migrations | Written; not used by the safety API. Run unchanged on local PostgreSQL, except for the pgvector line |
+| Local PostgreSQL setup | Built and tested on a disposable 18.6 server; not yet run on the operator's server. See the [guide](../local-postgresql.md) and [decision](../decisions/2026-12-29-local-postgresql.md) |
+| Persistent cases (Stage 2) | Design frozen; G1 closed, G2 authorized and not started; no code |
+
+## Evidence
+
+Run on Windows, Node 24.20.0, npm 11.19.0.
+
+| Command | Result | What it does not prove |
+|---|---|---|
+| `npm test` | 185 passed at the baseline; 190 passed with the local PostgreSQL tests. 0 failed, 0 skipped, exit 0 | Live PostgreSQL permissions, live providers |
+| `n8n/build`: `node harness.mjs` | 28 passed, exit 0 | Execution inside n8n |
+| `n8n/build`: `node wrapcheck.mjs` | 43 snippets compile, exit 0 | Behaviour |
+| `n8n/build`: `node validate-workflow.mjs` | Pass, exit 0 | Cloud configuration |
+| `npm run test:postgres` | 1 passed, exit 0, on a disposable PostgreSQL 18.6 set up by `db/local/setup.sql` | The operator's own server, Cloud, case persistence |
+| `db/local/verify.sql` | Pass on the same disposable server | The operator's own server |
+| `npm audit --omit=dev` | 0 vulnerabilities | Unpublished vulnerabilities |
+
+**Historical only, not re-run:** live SQL 1/1 and operator negatives 15/15 on PostgreSQL 17.11; Cloud publication and Telegram delivery (operator-reported). See the [Stage 1 record](../phase1.5-stage1-verification.md).
+
+## Differences from the master plan
+
+| Plan | Observed |
+|---|---|
+| HEAD `e9bc684` | `1980817`, which adds documents and `.gitignore` entries |
+| Recorded file hashes | 10 of 12 checked match. The Stage 1 design differs only in its status line (Proposed to Accepted); `.gitignore` gained entries |
+| Stage 2 drafts are unapproved | Revision 7 approved and G1 signed 2026-11-10; current hashes match the freeze record |
+| Hashed confirmation tokens | No token (OD-3) |
+| Five case tables | Six, including `denial_counters` |
+
+## Open items
+
+1. The full live SQL suite now passes against the current readiness query on a disposable PostgreSQL 18.6. It still has to run on the operator's server. The November negative cases have not been repeated on version 18.
+2. Signed Cloud failure paths and preflight teardown have no recorded evidence.
+3. The readiness check skips Supabase-internal schemas. Revisit this before any grant there.
+4. The readiness check requires zero table privileges, so case-table grants stop the API from starting until gate G6 replaces it.
+5. A lost confirmation token blocks changes to that case until it expires; no command cancels a pending change.
+6. `supabase/.temp` links this checkout to a cloud project. Confirm the target before any Supabase CLI command, and use local-only commands for G2.
+7. The PostgreSQL 18 service on port 5432 is the new local target. It listens on all network interfaces; the guide has an optional step to limit it.
+8. The frozen Stage 2 design names Supabase on PostgreSQL 17 as its test environment. It needs a signed revision before G2.
+9. `main` holds only the initial commit. No CI exists.
+
+## Next steps
+
+1. Phase 1: safety contract, consolidated from existing documents, for approval.
+2. Phase 2: Stage 1 code-to-design traceability, including C-01 and C-02.
+3. Phase 4: the operator runs the [local PostgreSQL guide](../local-postgresql.md), including both live checks.
+4. Phases 5 and 6: confirm the frozen design, then build gate by gate from G2.
+5. Phase 3: n8n Cloud preflight, required before G4.

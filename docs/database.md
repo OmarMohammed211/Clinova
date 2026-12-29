@@ -1,5 +1,7 @@
 # Database architecture and operations
 
+> **Local development now uses plain PostgreSQL:** follow [Local PostgreSQL with pgAdmin](local-postgresql.md). There, identity comes from each person's database login, not a Supabase token. The Supabase and PostgREST steps below apply only to a Supabase project.
+
 **Status:** existing clinical migrations/utilities and the Stage 1 direct-Postgres foundation are implemented. The user reported applying the first two migrations to a development Supabase project; live clinical authorization/integration has not been validated. The explicit Stage 1 runtime-role SQL suite and operator negative cases passed on local PostgreSQL 17.11, and the operator accepted Stage 1 on 2026-11-08; Cloud delivery is operator-reported. See the [verification record](phase1.5-stage1-verification.md). Do not use real patient data until clinical, privacy, security, retention and operational reviews are complete.
 
 ## Stage 1 foundation: a separate database identity model
