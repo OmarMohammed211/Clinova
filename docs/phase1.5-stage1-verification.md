@@ -229,5 +229,5 @@ Out of scope and not implied: case persistence, case-table RLS, durable replay, 
 Residual follow-ups, not Stage 1 blockers:
 
 - Downloaded Cloud exports are now ignored via `n8n/cloud-normal-export*.json` and `n8n/cloud-stage-import.json`; keep them untracked so credential reference IDs cannot be committed.
-- The readiness probe excludes Supabase-internal schemas from its relation/sequence and `CREATE` checks; extend that scope before any later grant there.
+- The readiness probe excludes Supabase-internal schemas from its relation/sequence and `CREATE` checks; extend that scope before any later grant there. **Update 2026-12-29:** `auth` is now included and `MAINTAIN` is checked, so the probe needs PostgreSQL 17 or newer. The explicit live SQL suite passed 1/1 afterwards on a disposable PostgreSQL 18.6. See the [Phase 2 review](project/PHASE2_STAGE1_REVIEW.md).
 - Re-run the explicit live SQL suite on the next change to the readiness query, and repeat the negative cases if role or grant policy changes.

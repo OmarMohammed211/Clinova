@@ -32,7 +32,7 @@ WITH RECURSIVE memberships(roleid) AS (
 ), app_schemas AS (
   SELECT oid FROM pg_catalog.pg_namespace
   WHERE nspname !~ '^pg_'
-    AND nspname NOT IN ('information_schema', 'auth', 'storage', 'extensions', 'vault', 'graphql', 'graphql_public', 'realtime', '_realtime', 'supabase_functions', 'pgbouncer')
+    AND nspname NOT IN ('information_schema', 'storage', 'extensions', 'vault', 'graphql', 'graphql_public', 'realtime', '_realtime', 'supabase_functions', 'pgbouncer')
 )
 SELECT session_user::text AS session_role, current_user::text AS current_role,
   r.rolcanlogin, r.rolinherit, r.rolsuper, r.rolbypassrls, r.rolcreaterole, r.rolcreatedb, r.rolreplication,
@@ -48,7 +48,7 @@ SELECT session_user::text AS session_role, current_user::text AS current_role,
   NOT EXISTS (
     SELECT 1 FROM pg_catalog.pg_class c JOIN app_schemas n ON n.oid = c.relnamespace
     WHERE c.relkind IN ('r', 'p', 'v', 'm', 'f') AND (
-      pg_catalog.has_table_privilege(current_user, c.oid, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER') OR
+      pg_catalog.has_table_privilege(current_user, c.oid, 'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER,MAINTAIN') OR
       pg_catalog.has_any_column_privilege(current_user, c.oid, 'SELECT,INSERT,UPDATE,REFERENCES'))
   ) AS no_relation_privileges,
   NOT EXISTS (

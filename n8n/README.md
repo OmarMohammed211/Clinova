@@ -10,8 +10,8 @@ See [Phase 1 integration](../docs/phase1-integration.md) for the architecture, A
 
 ## Workflow Artifact Status & Legacy Exclusion
 
-- **Canonical Stage 1 Artifact:** Only `n8n/clinova-workflow.json` (and instance-specific exports generated from it via `build/cloud-export.mjs` imported onto an empty canvas) represents the approved, certified 7-node Stage 1 architecture.
-- **Legacy Combined Export (`n8n/Clinova Phase 1 Safety Hold.json`):** This file is an uncertified historical legacy artifact containing multiple independent trigger roots:
+- **Canonical Stage 1 Artifact:** Only `n8n/clinova-workflow.json` (and instance-specific exports generated from it via `build/cloud-export.mjs` imported onto an empty canvas) represents the 7-node Stage 1 workflow accepted by the operator.
+- **Legacy Combined Export (`n8n/Clinova Phase 1 Safety Hold.json`):** This file is a historical legacy artifact that was never accepted containing multiple independent trigger roots:
   1. An unverified legacy clinical pipeline reachable from `Telegram Trigger` (`Decode Incoming Update` → `AI Router & Extractor` → `Validate Patient Information` → `Renal Function Assessment` → `RxNorm Normalizer` → `Query Stored Interactions` → `Clinical Decision Agent` → `Assemble Final Response` → `Send Clinical Response`).
   2. A Phase 1 Safety Hold route reachable from `Telegram Trigger1` (`Decode Incoming Update1` → `Private Authorized Message?` → `Call Phase 1 Safety API` → `Render Restricted Status` → `Send Phase 1 Safety Hold`).
   Because this file contains legacy unverified clinical pathways and references cloud credentials, it is **strictly excluded** from Stage 1/Stage 2 deployment, must **never** be activated or imported, and is ignored from Git. It is preserved locally as a historical reference only.

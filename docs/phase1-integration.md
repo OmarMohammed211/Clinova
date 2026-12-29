@@ -143,7 +143,7 @@ The November 4 Cloud follow-up added successful Telegram `/case_new` and existin
 
 ## Remaining before lifting the hold
 
-1. Complete Stage 1 actual local SQL, operator-controlled DB failures, live credential/export/retention checks and separately approved **signed** Cloud-to-backend/Telegram acceptance. Historical pinned/unsigned runs do not pass those gates; never retain signed payloads for debugging. Expand deployed confirmation/clarification/expiry coverage separately.
+1. The operator accepted the Stage 1 local SQL, database failure and signed Cloud checks on 2026-11-08; Cloud delivery is operator-reported. Still to do: signed Cloud failure cases (bad signature, outage, duplicate) and the setup and live test on the operator's own PostgreSQL server. Historical pinned/unsigned runs do not pass those gates; never retain signed payloads for debugging. Expand deployed confirmation/clarification/expiry coverage separately.
 2. Replace the process-local case prototype in a later reviewed repository stage, adding durable actor-scoped idempotence, persistence, case RLS and audit. HMAC authenticates the workflow, not an uncompromisable human identity; validate webhook/editor/credential controls and safe concurrency, restart and expiry.
 3. Complete medication candidate selection, list review/corrections and a user-facing case review interface. Incomplete or changed lists must continue blocking assessment.
 4. Validate product-level strength, form, route, manufacturer and source passages with real approved sources; source adapters often cannot establish these fields. No automatic label selection is allowed.

@@ -28,11 +28,11 @@ Follow the [Stage 1 runbook](docs/phase1.5-stage1-runbook.md) and [verification/
 - `src/safety/response.js`: fail-closed patient-specific dose gate.
 - `supabase/migrations/`: clinical database, provenance, role-specific RLS, confirmation and audit migrations. They are applied only when a project operator runs the migration commands.
 - `supabase/seed.sql`: clearly labeled synthetic development-only placeholders.
-- `src/db/supabase.js`: user-scoped PostgREST utilities; not connected to the health server.
+- `src/db/supabase.js`: user-scoped PostgREST utilities; not connected to the health server. They need Supabase and do not work with the local PostgreSQL database.
 - `src/security/actor-assertion.js`, `src/db/config.js`, `src/db/postgres.js`, `src/api/runtime.js`: signed ingress and a verified-TLS, bounded-pool database foundation, separate from the clinical PostgREST adapter. No case schema or repository is added.
 - [Local PostgreSQL with pgAdmin](docs/local-postgresql.md): `db/local/` holds the setup and access-check scripts for local development.
 - [Database architecture](docs/database.md) and [Supabase setup](docs/supabase-setup.md).
 - `docs/` and `n8n/`: safety decisions and an inactive synthetic-only workflow, including deliberate deviations from the supplied blueprint.
 - `tests/`: automated tests. They are engineering checks, not clinical validation.
 
-See [clinical safety](docs/clinical-safety.md) and [architecture](docs/architecture.md) before extending this project. No actual patient data should be used until a full clinical, privacy and security review is complete.
+See the approved [safety contract](docs/project/SAFETY_CONTRACT_DRAFT.md), [clinical safety](docs/clinical-safety.md) and [architecture](docs/architecture.md) before extending this project. No actual patient data should be used until a full clinical, privacy and security review is complete.

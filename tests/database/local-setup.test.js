@@ -81,7 +81,7 @@ test('LOCAL-05 a login name PostgreSQL would never match is refused', async t =>
   await assert.rejects(db.exec("insert into auth.users(login_name) values ('Sara')"), /check constraint/);
 });
 
-test('LOCAL-04 the safety API readiness query accepts clinova_runtime and rejects an extra grant', async t => {
+test('LOCAL-04 the safety API readiness query accepts clinova_runtime and rejects each extra permission', async t => {
   const db = await fresh(t);
   await db.exec(local(read('setup.sql')));
   const client = {
@@ -95,6 +95,28 @@ test('LOCAL-04 the safety API readiness query accepts clinova_runtime and reject
   const database = createPostgresDatabase(config, { poolFactory: () => ({ connect: async () => client, end: async () => {}, on() {} }) });
   const ready = async () => { await db.exec('set session authorization clinova_runtime'); try { return await database.checkReadiness(); } finally { await db.exec('set session authorization postgres'); } };
   assert.equal(await ready(), true);
-  await db.exec('grant select on public.clinical_drugs to clinova_runtime');
-  assert.equal(await ready(), false);
+  await db.exec('create sequence public.probe_seq; create table public.probe (a int); create schema probe; create table probe.t (a int)');
+  assert.equal(await ready(), true, 'objects without grants');
+  // Each entry isolates one part of the readiness query, so removing that part fails here.
+  for (const [grant, undo] of [
+    ['grant select on public.clinical_drugs to clinova_runtime', 'revoke select on public.clinical_drugs from clinova_runtime'],
+    ['grant truncate on public.probe to public', 'revoke truncate on public.probe from public'],
+    ['grant maintain on public.probe to clinova_runtime', 'revoke maintain on public.probe from clinova_runtime'],
+    ['grant select (a) on public.probe to clinova_runtime', 'revoke select (a) on public.probe from clinova_runtime'],
+    ['grant select (a) on probe.t to clinova_runtime', 'revoke select (a) on probe.t from clinova_runtime'],
+    ['grant usage on sequence public.probe_seq to clinova_runtime', 'revoke usage on sequence public.probe_seq from clinova_runtime'],
+    ['grant authenticated to clinova_runtime', 'revoke authenticated from clinova_runtime'],
+    ['grant create on schema public to clinova_runtime', 'revoke create on schema public from clinova_runtime'],
+    ['grant create on schema auth to clinova_runtime', 'revoke create on schema auth from clinova_runtime'],
+    ['grant temporary on database postgres to public', 'revoke temporary on database postgres from public'],
+    // Ownership alone: the owner's own table privileges are removed.
+    ['alter table public.probe owner to clinova_runtime; revoke all on public.probe from clinova_runtime', 'alter table public.probe owner to postgres'],
+    ['grant select on auth.users to clinova_runtime', 'revoke select on auth.users from clinova_runtime'],
+    ['grant update on auth.users to clinova_runtime', 'revoke update on auth.users from clinova_runtime'],
+  ]) {
+    await db.exec(grant);
+    assert.equal(await ready(), false, grant);
+    await db.exec(undo);
+    assert.equal(await ready(), true, undo);
+  }
 });

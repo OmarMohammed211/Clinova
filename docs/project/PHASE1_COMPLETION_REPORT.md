@@ -4,6 +4,8 @@
 
 **Date:** 2026-12-29, updated with the operator's decisions. **Evidence from:** commit `e73cceb`, branch `arena/c724e3ea-clinova`. Draft 2 was committed and pushed as `45b9c19` at the operator's request.
 
+**Updated in Phase 2 (2026-12-29):** AUTH-06 is now implemented, with test API-S1-09, and discrepancy 4 below was wrong. See the [Phase 2 review](PHASE2_STAGE1_REVIEW.md).
+
 ## Result
 
 All eight review findings are addressed in the documents. Two leave work that Phase 1 may not do: a missing allowlist test (COR-03) and seven corrections to the frozen design (COR-07). You have now decided DEC-01 to DEC-09 and DEC-11, and part of DEC-10. You approved the contract on 2026-12-29.
@@ -59,12 +61,12 @@ The offline tests use an in-process database or fakes. They do not prove real Po
 | Group | Implemented | Partially implemented | Planned | Unresolved | Total |
 |---|---|---|---|---|---|
 | Safety (SAF) | 7 | 4 | 1 | 0 | 12 |
-| Authentication and authorization (AUTH) | 8 | 4 | 4 | 0 | 16 |
+| Authentication and authorization (AUTH) | 9 | 3 | 4 | 0 | 16 |
 | Data (DATA) | 3 | 6 | 10 | 0 | 19 |
 | Audit and retention (AUD) | 1 | 2 | 4 | 1 | 8 |
 | Integration (INT) | 7 | 2 | 3 | 0 | 12 |
 | Operations (OPS) | 4 | 7 | 7 | 0 | 18 |
-| **Total** | **30** | **25** | **29** | **1** | **85** |
+| **Total** | **31** | **24** | **29** | **1** | **85** |
 
 Draft 1 had 84 requirements, 35 of them implemented. In draft 2, five were lowered for weak evidence, SAF-11 was narrowed, and OPS-18 was added. In draft 3, your decisions moved eight from unresolved to planned or partially implemented. No code changed. "Implemented" does not mean deployed, production-ready or clinically valid.
 
@@ -83,13 +85,12 @@ Left unedited, because this phase covers only the Phase 1 documents:
 1. `docs/project/CURRENT_STATE.md` still gives `1980817` as the observed commit and says tests are unchanged since `e9bc684`.
 2. `docs/clinical-safety.md` says no interaction checker exists. A logic-only engine does, with no data source.
 3. The frozen design says the G1 signature is pending. The freeze record closed G1 on 2026-11-10.
-4. The API's 30-second handler limit exceeds the server's 10-second request limit. Stage 2 replaces both.
+4. **Withdrawn.** This said the API's 30-second handler limit conflicts with the server's 10-second request limit. It does not: the 10 seconds covers receiving a request, and the 30 covers handling it.
 
 ## Evidence still needed
 
 | Evidence | Requirement |
 |---|---|
-| A repository test that the API refuses a signed, unlisted actor | AUTH-06 |
 | Setup, access check and live test on your own PostgreSQL server | OPS-08 |
 | n8n Cloud failure cases: bad signature, outage, duplicate | INT-12 |
 | The November negative cases repeated on version 18 | AUTH-11 |
@@ -125,4 +126,4 @@ Left unedited, because this phase covers only the Phase 1 documents:
 
 ## Recommendation
 
-Phase 1 is approved. Phase 2 may start with the missing allowlist test (AUTH-06).
+Phase 1 is approved. Phase 2 started with the missing allowlist test (AUTH-06), which now exists.

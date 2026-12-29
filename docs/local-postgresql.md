@@ -91,7 +91,7 @@ The installed server listens on all network interfaces. To limit it, run `alter 
 
 ## Limits
 
-- The API's readiness check skips the schema named `auth`. `verify.sql` covers it, so do not grant `clinova_runtime` anything there.
+- The API's readiness check needs PostgreSQL 17 or newer. It refuses to start if `clinova_runtime` has any extra table, column, sequence or object-creation right, including in `auth`. It does not check rights to run functions; `verify.sql` does.
 - A pharmacist can approve their own draft, as in the original rules.
 - `src/db/supabase.js` does not work with this database.
 - Backups are your responsibility.

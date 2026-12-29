@@ -9,7 +9,7 @@ The attached blueprint is a design input, not an approved clinical specification
 - Assuming height or converting creatinine based on its magnitude; units and all used inputs must be explicit.
 - Choosing a Cockcroft–Gault weight automatically or using a non-female input as male. A clinician must explicitly select equation sex and the numeric weight and basis. The newer patient renal engine calculates IBW and adjusted weight only from explicit inputs, without automatically choosing a dosing weight.
 - Treating AI-generated information or a pharmacist's reply as verified. An explicit pharmacist confirmation RPC is available in the migration, but no review interface is implemented. Feedback cannot become a published fact.
-- Generating Lexicomp interaction grades or declaring no significant interactions without an appropriate source and adequate coverage. No interaction checker exists yet.
+- Generating Lexicomp interaction grades or declaring no significant interactions without an appropriate source and adequate coverage. The interaction engine in this repository has no data source, so it cannot establish that an interaction is absent.
 - Selecting the first approximate RxNorm match automatically. Candidates require confirmation, including applicable formulation and route.
 - Using first search results as a universally applicable drug monograph or presenting AI extraction as source-backed without evidence validation.
 

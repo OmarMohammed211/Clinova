@@ -1,6 +1,6 @@
 # CLINOVA current state
 
-**Observed:** 2026-12-29 at commit `1980817`, branch `arena/c724e3ea-clinova`. Update this file as findings change; the [master plan](../CLINOVA_Master_Rebuild_Plan.md) stays stable.
+**Observed:** 2026-12-29, after the Phase 2 corrections, branch `arena/c724e3ea-clinova`. Update this file as findings change; the [master plan](../CLINOVA_Master_Rebuild_Plan.md) stays stable.
 
 **Boundary:** synthetic data only. Clinical recommendations are disabled. Nothing here establishes clinical validity or production readiness.
 
@@ -17,7 +17,7 @@ The operator approved the Phase 0 baseline on 2026-12-29, together with this cho
 
 | Area | State |
 |---|---|
-| Stage 1 signed ingress and Postgres foundation | Implemented; operator accepted 2026-11-08. `src`, `tests`, `supabase`, `package.json` and the canonical workflow are unchanged since `e9bc684` |
+| Stage 1 signed ingress and Postgres foundation | Implemented; operator accepted 2026-11-08. Reviewed in [Phase 2](PHASE2_STAGE1_REVIEW.md), which extended the readiness check. `supabase`, `package.json` and the canonical workflow are unchanged since `e9bc684` |
 | Safety API and case commands | Working; cases and replay history are in memory and lost on restart |
 | Renal estimates, RxNorm, OpenFDA/DailyMed search | Implemented; tested with mocks, not clinically validated |
 | Interaction engine | Logic only; no data source configured |
@@ -32,7 +32,7 @@ Run on Windows, Node 24.20.0, npm 11.19.0.
 
 | Command | Result | What it does not prove |
 |---|---|---|
-| `npm test` | 185 passed at the baseline; 190 passed with the local PostgreSQL tests. 0 failed, 0 skipped, exit 0 | Live PostgreSQL permissions, live providers |
+| `npm test` | 191 passed. 0 failed, 0 skipped, exit 0 | Live PostgreSQL permissions, live providers |
 | `n8n/build`: `node harness.mjs` | 28 passed, exit 0 | Execution inside n8n |
 | `n8n/build`: `node wrapcheck.mjs` | 43 snippets compile, exit 0 | Behaviour |
 | `n8n/build`: `node validate-workflow.mjs` | Pass, exit 0 | Cloud configuration |
@@ -46,7 +46,7 @@ Run on Windows, Node 24.20.0, npm 11.19.0.
 
 | Plan | Observed |
 |---|---|
-| HEAD `e9bc684` | `1980817`, which adds documents and `.gitignore` entries |
+| HEAD `e9bc684` | Later commits on this branch add documents, local PostgreSQL files, tests and the Phase 2 readiness fix |
 | Recorded file hashes | 10 of 12 checked match. The Stage 1 design differs only in its status line (Proposed to Accepted); `.gitignore` gained entries |
 | Stage 2 drafts are unapproved | Revision 7 approved and G1 signed 2026-11-10; current hashes match the freeze record |
 | Hashed confirmation tokens | No token (OD-3) |
@@ -56,7 +56,7 @@ Run on Windows, Node 24.20.0, npm 11.19.0.
 
 1. The full live SQL suite now passes against the current readiness query on a disposable PostgreSQL 18.6. It still has to run on the operator's server. The November negative cases have not been repeated on version 18.
 2. Signed Cloud failure paths and preflight teardown have no recorded evidence.
-3. The readiness check skips Supabase-internal schemas. Revisit this before any grant there.
+3. The readiness check covers `auth` but skips the other Supabase-internal schemas, and does not check rights to run functions. Gate G6 covers those schemas.
 4. The readiness check requires zero table privileges, so case-table grants stop the API from starting until gate G6 replaces it.
 5. A lost confirmation token blocks changes to that case until it expires; no command cancels a pending change.
 6. `supabase/.temp` links this checkout to a cloud project. Confirm the target before any Supabase CLI command, and use local-only commands for G2.
@@ -66,8 +66,8 @@ Run on Windows, Node 24.20.0, npm 11.19.0.
 
 ## Next steps
 
-1. Phase 1: safety contract, consolidated from existing documents, for approval.
-2. Phase 2: Stage 1 code-to-design traceability, including C-01 and C-02.
+1. Phase 1: done. The [safety contract](SAFETY_CONTRACT_DRAFT.md) was approved on 2026-12-29.
+2. Phase 2: [review](PHASE2_STAGE1_REVIEW.md) and corrections done. The operator still has to accept the Stage 1 baseline.
 3. Phase 4: the operator runs the [local PostgreSQL guide](../local-postgresql.md), including both live checks.
 4. Phases 5 and 6: confirm the frozen design, then build gate by gate from G2.
 5. Phase 3: n8n Cloud preflight, required before G4.

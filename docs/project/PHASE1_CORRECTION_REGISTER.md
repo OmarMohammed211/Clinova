@@ -10,7 +10,7 @@
 |---|---|---|---|---|
 | COR-01 | Reconcile `e73cceb` with baseline `1980817` | Three commits separate them, all made before Phase 1 began. Phase 1 made none | Timeline and evidence in the [report](PHASE1_COMPLETION_REPORT.md#repository-baseline) | Closed |
 | COR-02 | Database wording | Draft 1 wrongly said the clinical records were in "a separate database". They are in the same database, `clinova_dev` | Sections A and B corrected; schema table added | Closed |
-| COR-03 | Allowlist tracing | The API has its own list and check, but no repository test covers it. n8n's role label is never sent | Section D now has the full path and a one-off probe result. AUTH-06 stays partially implemented | Documentation closed. **Test still missing** |
+| COR-03 | Allowlist tracing | The API has its own list and check, but no repository test covers it. n8n's role label is never sent | Section D now has the full path and a one-off probe result. AUTH-06 was partially implemented until test API-S1-09 was added on 2026-12-29 | Closed |
 | COR-04 | SAF-11 conflicts with DEC-06 | The frozen design never shows the value being confirmed | SAF-11 narrowed to case, revision and type. The gap is recorded as LIM-01. DEC-06 asks only whether that is acceptable beyond synthetic testing | Closed. DEC-06 decided: A |
 | COR-05 | Clinical approval | The pharmacist role is enforced; independent review is not | Section D separates the two. AUTH-13 covers the role, AUTH-15 independence | Closed. DEC-01 and DEC-02 decided: B |
 | COR-06 | Stage 1 and Stage 2 replies mixed together | Draft 1 had one combined list | Section I now has two contracts, with rules against generating, transmitting, storing or accepting tokens in Stage 2 | Closed |

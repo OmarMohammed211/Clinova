@@ -24,7 +24,7 @@ This contract summarizes the frozen design and does not replace it. Where the tw
 
 | Code | Meaning |
 |---|---|
-| T | Automated offline test in this repository. The suite was run again during this revision: 190 passed, 0 failed, 0 skipped |
+| T | Automated offline test in this repository. The suite was run again on 2026-12-29 at the latest evidence update: 191 passed, 0 failed, 0 skipped |
 | P | One-off probe run by the assistant on 2026-12-29, in memory, outside the repository. It is direct evidence for that day only; nothing repeats it |
 | L | Run by the assistant earlier on 2026-12-29 against a disposable PostgreSQL 18.6, since deleted. Not repeated in Phase 1 |
 | O | Run or reported by the operator in November 2026. Not independently observed, except where the Stage 1 record says so |
@@ -330,7 +330,7 @@ When a required check cannot be completed, the answer is refusal, never a guess 
 | Invalid command, body or size | 400 `invalid_input` | Yes, T |
 | Replayed message | 401 while the entry is live; 503 when the store is full | Yes, T, one process only |
 | Database unreachable or wrong password | API will not start; 503 if already running | Yes, T and O on 17.11. Not repeated on 18 |
-| Database permissions differ from policy | API will not start; 503 if already running | Yes, T, L and O. Supabase-internal schemas are not inspected |
+| Database permissions differ from policy | API will not start; 503 if already running | Yes, T, L and O. `auth` is inspected; other Supabase-internal schemas are not |
 | Transaction fails before commit | Rolled back; nothing applied | T with fakes; L for a real error. Case transactions are Stage 2 |
 | Commit result unknown | 503; never retried automatically | T with fakes. Recovery is Stage 2 |
 | Concurrent change | The stale one is refused | T, one process. Across processes is Stage 2 |
@@ -406,7 +406,7 @@ Implemented never means deployed, production-ready or clinically valid. `S2-…`
 | AUTH-07 | Being on the Telegram allowlist means only that the user may test with synthetic data. It never implies a pharmacist role | The allowlist proves no professional role | Gap found in Phase 1 | Partially implemented | I: the backend grants nothing based on a role, and the label made in `n8n/build/s01_route_incoming.js:125-126` is never sent. No test guards this | A test shows the API gives no role-based rights | Before any link to clinical records |
 | AUTH-08 | Only the owner can use a case, and others learn nothing about it | Case isolation | S2-SEC-04, S2-TM-02 | Partially implemented | T: P1-16, API-06, in memory | Real-database isolation tests pass | G2, G5 |
 | AUTH-09 | **C-01:** `/ready` needs the Bearer token before any database work and runs at most two checks, without queuing | Open probes could exhaust the database | Consolidated review C-01 | Implemented | T: API-S1-05, API-S1-06. I: `src/api/server.js:53-67` | Unauthorized or excess probes do no database work | Stage 1 |
-| AUTH-10 | **C-02:** readiness checks effective privileges from direct grants, `PUBLIC` and memberships | One stray grant could widen access unnoticed | Consolidated review C-02; S2-SEC-02 | Partially implemented | T: PG-03, PG-04, LOCAL-04. L. O: 15/15. Supabase-internal schemas are skipped | Exact matrix, failing on missing and extra grants, with internal schemas checked | G6 |
+| AUTH-10 | **C-02:** readiness checks effective privileges from direct grants, `PUBLIC` and memberships | One stray grant could widen access unnoticed | Consolidated review C-02; S2-SEC-02 | Partially implemented | T: PG-03, PG-04, LOCAL-04, which tries 13 extra permissions. L: the live test and six of them on PostgreSQL 18.6. O: 15/15. Supabase-internal schemas other than `auth` are skipped | Exact matrix, failing on missing and extra grants, with internal schemas checked | G6 |
 | AUTH-11 | `clinova_runtime` has no special rights, no memberships and no table access in Stage 1 | Limits damage if its password leaks | Stage 1 design | Implemented | T: LOCAL-03. L: PG-LIVE on 18.6. O on 17.11 | The live test passes on the server in use (OPS-08) | Stage 1 |
 | AUTH-12 | Each person has their own database login, and settings or role switches cannot change who they are | An approval must belong to a real person | Local PostgreSQL decision | Implemented | T: LOCAL-03, LOCAL-05. L: real password logins | The access check passes on the server in use (OPS-08) | Local database |
 | AUTH-13 | Technical role check: only a login with the pharmacist role can confirm a clinical record, for the exact draft reviewed. This does not mean independent review (AUTH-15) | Stops unauthorized or stale approval | Clinical migration; database.md | Implemented | T: migrations.test.js. L: administrator and API refused | Wrong role or changed draft is refused | Clinical database |
@@ -573,5 +573,5 @@ Generated from the files at commit `e73cceb`. Numbers are line numbers.
 | Decisions made | DEC-01 to DEC-09 and DEC-11. DEC-10 in part |
 | Approved by | Operator, in writing |
 | Date | 2026-12-29 |
-| Evidence updates since approval | 2026-12-29: AUTH-06 moved to implemented after test API-S1-09 was added. No requirement changed |
+| Evidence updates since approval | 2026-12-29: AUTH-06 moved to implemented after test API-S1-09 was added. AUTH-10 evidence extended: readiness now covers the `auth` schema and `MAINTAIN`. No requirement changed |
 | Not covered | Any code, migration, grant, workflow change, deployment, Stage 2 gate or design revision. No independent review was done |
