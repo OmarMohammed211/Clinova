@@ -38,7 +38,8 @@ Run on Windows, Node 24.20.0, npm 11.19.0.
 | `n8n/build`: `node validate-workflow.mjs` | Pass, exit 0 | Cloud configuration |
 | `npm run test:postgres` | 1 passed, exit 0, on a disposable PostgreSQL 18.6 set up by `db/local/setup.sql` | The operator's own server, Cloud, case persistence |
 | `db/local/verify.sql` | Pass on the same disposable server | The operator's own server |
-| `npm run test:case-store` | 22 passed, exit 0, on a throwaway PostgreSQL 18.6 | The operator's own server; the service itself |
+| `npm run test:case-store` | 45 of 49 pass, 4 known gaps, exit 0, on throwaway PostgreSQL 18.6 servers | The operator's own server; the service itself |
+| `npm run test:case-store:broken` | 8 of 8 deliberate faults caught, exit 0 | Test families U, N and A, which need later code |
 | `npm audit --omit=dev` | 0 vulnerabilities | Unpublished vulnerabilities |
 
 **Historical only, not re-run:** live SQL 1/1 and operator negatives 15/15 on PostgreSQL 17.11; Cloud publication and Telegram delivery (operator-reported). See the [Stage 1 record](../phase1.5-stage1-verification.md).
@@ -62,7 +63,7 @@ Run on Windows, Node 24.20.0, npm 11.19.0.
 5. A lost confirmation token blocks changes to that case until it expires; no command cancels a pending change. Revision 8 designs one; it is not built.
 6. `supabase/.temp` links this checkout to a cloud project. Confirm the target before any Supabase CLI command, and use local-only commands for G2.
 7. The PostgreSQL 18 service on port 5432 is the new local target. It listens on all network interfaces; the guide has an optional step to limit it.
-8. G3 is not authorized. Do not apply its migration to `clinova_dev` before G6: the API would refuse to start.
+8. [G3](G3_REPORT.md) is accepted. It found a design defect (the refusal of a 21st case) that needs a signed revision before G5 (option A chosen: refuse without a receipt), and three gaps in `src/db` for G5 to fix. Do not apply its migration to `clinova_dev` before G6: the API would refuse to start.
 9. `main` holds only the initial commit. No CI exists.
 
 ## Next steps
@@ -70,5 +71,5 @@ Run on Windows, Node 24.20.0, npm 11.19.0.
 1. Phase 1: done. The [safety contract](SAFETY_CONTRACT_DRAFT.md) was approved on 2026-12-29.
 2. Phase 2: [review](PHASE2_STAGE1_REVIEW.md) and corrections done. The operator accepted the Stage 1 baseline on 2026-12-29, at `0a19440`.
 3. Phase 4: the operator runs the [local PostgreSQL guide](../local-postgresql.md), including both live checks.
-4. Phases 5 and 6: G2 is accepted. Next, authorize G3 and continue gate by gate.
+4. Phases 5 and 6: G2 is accepted. G3 is accepted. Next, sign the revision for the 21st case, then authorize G4.
 5. Phase 3: n8n Cloud preflight, required before G4.

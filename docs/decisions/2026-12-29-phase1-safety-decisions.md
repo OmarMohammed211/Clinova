@@ -56,3 +56,4 @@ The operator answered 14 review points on the revision ("all recommended, except
 - **DEC-11, extended:** the revision also covers DCR-08, DCR-09 (`MAINTAIN`) and RP-14 (the service may not update `expires_at`).
 
 The approval reopened G1. The operator signed the new closure the same day, authorizing G2 only, on a separate throwaway PostgreSQL 18 server.
+- **21st case (found at G3):** refuse it without a receipt and keep the audit record. Needs a signed design revision before G5.

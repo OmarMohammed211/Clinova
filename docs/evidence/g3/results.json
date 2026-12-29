@@ -1,0 +1,529 @@
+{
+  "postgresql": "PostgreSQL 18.6",
+  "seed": 20261229,
+  "sha256": {
+    "supabase/migrations/20261229000300_case_store.sql": "12646d12013f63001fffc99a131136f75aa15ffb5d98504c789277759813f4d3",
+    "docs/designs/phase-1.5-stage2-persistent-case-storage-rev8.md": "f7729534bc4bcc423ea8a1cfbd16a9e25b30812f971b74152b834b8d7fb3591a"
+  },
+  "summary": {
+    "design_ids": 86,
+    "pass": 55,
+    "known_gap": 4,
+    "not_yet": 27,
+    "fail": 0
+  },
+  "ids": {
+    "S2-T-A01": {
+      "result": "not yet",
+      "note": "Needs code from G7"
+    },
+    "S2-T-A02": {
+      "result": "not yet",
+      "note": "Needs code from G7"
+    },
+    "S2-T-A03": {
+      "result": "not yet",
+      "note": "Needs code from G7"
+    },
+    "S2-T-A04": {
+      "result": "not yet",
+      "note": "Needs code from G7"
+    },
+    "S2-T-A05": {
+      "result": "not yet",
+      "note": "Needs code from G7"
+    },
+    "S2-T-C01": {
+      "result": "pass",
+      "note": "Uses the test-only flow; repeat with the real repository at G5"
+    },
+    "S2-T-C02": {
+      "result": "pass",
+      "note": "Uses the test-only flow; repeat with the real repository at G5"
+    },
+    "S2-T-C03": {
+      "result": "pass",
+      "note": "Uses the test-only flow; repeat with the real repository at G5"
+    },
+    "S2-T-C04": {
+      "result": "pass",
+      "note": "Uses the test-only flow; repeat with the real repository at G5"
+    },
+    "S2-T-C05": {
+      "result": "pass",
+      "note": "Uses the test-only flow; repeat with the real repository at G5"
+    },
+    "S2-T-C06": {
+      "result": "pass",
+      "note": "Uses the test-only flow; repeat with the real repository at G5"
+    },
+    "S2-T-C07": {
+      "result": "pass",
+      "note": "Uses the test-only flow; repeat with the real repository at G5"
+    },
+    "S2-T-C08": {
+      "result": "pass",
+      "note": "Uses the test-only flow; repeat with the real repository at G5"
+    },
+    "S2-T-C09": {
+      "result": "pass",
+      "note": "Uses the test-only flow; repeat with the real repository at G5"
+    },
+    "S2-T-C10": {
+      "result": "pass",
+      "note": "Uses the test-only flow; repeat with the real repository at G5"
+    },
+    "S2-T-C11": {
+      "result": "pass",
+      "note": "Uses the test-only flow; repeat with the real repository at G5"
+    },
+    "S2-T-C12": {
+      "result": "pass",
+      "note": "Uses the test-only flow; repeat with the real repository at G5"
+    },
+    "S2-T-D01": {
+      "result": "not yet",
+      "note": "Needs code from G5"
+    },
+    "S2-T-D02": {
+      "result": "pass",
+      "note": "Database side only; the request signal and providers are G5"
+    },
+    "S2-T-D03": {
+      "result": "known gap",
+      "note": "G5: src/db/postgres.js sends ROLLBACK after a COMMIT that failed"
+    },
+    "S2-T-D04": {
+      "result": "known gap",
+      "note": "G5: idle-in-transaction still defaults to 10 000 ms; design 4.8 says 5 000 ms"
+    },
+    "S2-T-F01": {
+      "result": "pass",
+      "note": "Uses the test-only flow; repeat with the real repository at G5"
+    },
+    "S2-T-F02": {
+      "result": "pass",
+      "note": "Uses the test-only flow; repeat with the real repository at G5. The public service_unavailable answer is G5"
+    },
+    "S2-T-F03": {
+      "result": "known gap",
+      "note": "G5: src/db/postgres.js returns it to the pool after 55P03 and 57014; design 7.7 requires it destroyed"
+    },
+    "S2-T-F04": {
+      "result": "pass",
+      "note": "Uses the test-only flow; repeat with the real repository at G5. The alert is G5"
+    },
+    "S2-T-F05": {
+      "result": "not yet",
+      "note": "Needs code from G5"
+    },
+    "S2-T-F06": {
+      "result": "pass",
+      "note": "Uses the test-only flow; repeat with the real repository at G5"
+    },
+    "S2-T-F07": {
+      "result": "not yet",
+      "note": "Needs code from G6"
+    },
+    "S2-T-F08": {
+      "result": "pass",
+      "note": "Uses the test-only flow; repeat with the real repository at G5"
+    },
+    "S2-T-H01": {
+      "result": "not yet",
+      "note": "Needs code from G5"
+    },
+    "S2-T-H02": {
+      "result": "not yet",
+      "note": "Needs code from G5"
+    },
+    "S2-T-H03": {
+      "result": "pass"
+    },
+    "S2-T-H04": {
+      "result": "pass"
+    },
+    "S2-T-I01": {
+      "result": "pass"
+    },
+    "S2-T-I02": {
+      "result": "pass"
+    },
+    "S2-T-I03": {
+      "result": "pass"
+    },
+    "S2-T-I04": {
+      "result": "pass"
+    },
+    "S2-T-I05": {
+      "result": "pass"
+    },
+    "S2-T-I06": {
+      "result": "pass"
+    },
+    "S2-T-I07": {
+      "result": "pass"
+    },
+    "S2-T-I08": {
+      "result": "pass"
+    },
+    "S2-T-I09": {
+      "result": "known gap",
+      "note": "DESIGN DEFECT: a receipt must reference a real case, so this refusal cannot be recorded"
+    },
+    "S2-T-I10": {
+      "result": "pass"
+    },
+    "S2-T-I11": {
+      "result": "pass"
+    },
+    "S2-T-I12": {
+      "result": "pass"
+    },
+    "S2-T-N01": {
+      "result": "not yet",
+      "note": "Needs code from G4"
+    },
+    "S2-T-N02": {
+      "result": "not yet",
+      "note": "Needs code from G4"
+    },
+    "S2-T-N03": {
+      "result": "not yet",
+      "note": "Needs code from G4"
+    },
+    "S2-T-N04": {
+      "result": "not yet",
+      "note": "Needs code from G4"
+    },
+    "S2-T-N05": {
+      "result": "not yet",
+      "note": "Needs code from G4"
+    },
+    "S2-T-P01": {
+      "result": "pass"
+    },
+    "S2-T-P02": {
+      "result": "pass"
+    },
+    "S2-T-P03": {
+      "result": "pass"
+    },
+    "S2-T-P04": {
+      "result": "pass"
+    },
+    "S2-T-P05": {
+      "result": "pass"
+    },
+    "S2-T-P06": {
+      "result": "pass"
+    },
+    "S2-T-P07": {
+      "result": "pass"
+    },
+    "S2-T-P08": {
+      "result": "not yet",
+      "note": "Needs code from G6"
+    },
+    "S2-T-P09": {
+      "result": "not yet",
+      "note": "Needs code from G6"
+    },
+    "S2-T-P10": {
+      "result": "not yet",
+      "note": "Needs code from G6"
+    },
+    "S2-T-P11": {
+      "result": "pass",
+      "note": "Existing readiness check only; repeat with the G6 check"
+    },
+    "S2-T-P12": {
+      "result": "pass"
+    },
+    "S2-T-P13": {
+      "result": "pass"
+    },
+    "S2-T-P14": {
+      "result": "not yet",
+      "note": "Needs code from G6"
+    },
+    "S2-T-P15": {
+      "result": "not yet",
+      "note": "Needs code from G6"
+    },
+    "S2-T-R01": {
+      "result": "pass"
+    },
+    "S2-T-R02": {
+      "result": "pass"
+    },
+    "S2-T-R03": {
+      "result": "pass"
+    },
+    "S2-T-R04": {
+      "result": "pass"
+    },
+    "S2-T-R05": {
+      "result": "pass"
+    },
+    "S2-T-R06": {
+      "result": "pass"
+    },
+    "S2-T-R07": {
+      "result": "pass"
+    },
+    "S2-T-R08": {
+      "result": "pass",
+      "note": "Uses the test-only flow; repeat with the real repository at G5"
+    },
+    "S2-T-R09": {
+      "result": "pass"
+    },
+    "S2-T-U01": {
+      "result": "not yet",
+      "note": "Needs code from G5"
+    },
+    "S2-T-U02": {
+      "result": "not yet",
+      "note": "Needs code from G5"
+    },
+    "S2-T-U03": {
+      "result": "not yet",
+      "note": "Needs code from G5"
+    },
+    "S2-T-U04": {
+      "result": "not yet",
+      "note": "Needs code from G5"
+    },
+    "S2-T-U05": {
+      "result": "not yet",
+      "note": "Needs code from G5"
+    },
+    "S2-T-U06": {
+      "result": "not yet",
+      "note": "Needs code from G5"
+    },
+    "S2-T-V01": {
+      "result": "pass",
+      "note": "Uses the test-only flow; repeat with the real repository at G5"
+    },
+    "S2-T-V02": {
+      "result": "pass",
+      "note": "Uses the test-only flow; repeat with the real repository at G5"
+    },
+    "S2-T-V03": {
+      "result": "pass",
+      "note": "Uses the test-only flow; repeat with the real repository at G5"
+    },
+    "S2-T-V04": {
+      "result": "pass",
+      "note": "Uses the test-only flow; repeat with the real repository at G5"
+    },
+    "S2-T-V05": {
+      "result": "pass",
+      "note": "Uses the test-only flow; repeat with the real repository at G5"
+    },
+    "S2-T-V06": {
+      "result": "not yet",
+      "note": "Needs code from G5"
+    }
+  },
+  "tests": [
+    {
+      "name": "G2-GUARD refuses a wrong name and a server that holds clinova_dev, before any change",
+      "result": "pass"
+    },
+    {
+      "name": "S2-T-I01: applies from empty; refuses missing or unsafe roles and leaves nothing behind",
+      "result": "pass"
+    },
+    {
+      "name": "G2-ACL the 31 expected entries and nothing else, for every role",
+      "result": "pass"
+    },
+    {
+      "name": "S2-T-I02: a second apply changes no permission, policy or constraint",
+      "result": "pass"
+    },
+    {
+      "name": "G2-ACL the listing notices each unexpected grant",
+      "result": "pass"
+    },
+    {
+      "name": "S2-DB-01 isolation: effective rights, membership, forced row security and policy roles",
+      "result": "pass"
+    },
+    {
+      "name": "S2-T-P11: role properties and ownership",
+      "result": "pass"
+    },
+    {
+      "name": "S2-T-I03 I05 I06: every statement the service needs runs as clinova_runtime and stays consistent",
+      "result": "pass"
+    },
+    {
+      "name": "DEC-07 cancel raises the revision, applies nothing, and an old confirmation cannot apply later",
+      "result": "pass"
+    },
+    {
+      "name": "S2-T-I04: another actor, or no actor, sees and changes nothing",
+      "result": "pass"
+    },
+    {
+      "name": "Section 7.4 denial counter counts per actor and is readable only by that actor",
+      "result": "pass"
+    },
+    {
+      "name": "S2-T-P01 P02 P03 P04 P05 P07: forbidden statements fail with 42501",
+      "result": "pass"
+    },
+    {
+      "name": "S2-T-P05 P06 P12: the purge role can only call the function",
+      "result": "pass"
+    },
+    {
+      "name": "S2-T-P13: forced row security binds the owner too",
+      "result": "pass"
+    },
+    {
+      "name": "S2-CF-01 all 14 partial pending combinations are refused; none and all are accepted",
+      "result": "pass"
+    },
+    {
+      "name": "S2-T-I08: a receipt without its case fails at COMMIT, not at the statement",
+      "result": "pass"
+    },
+    {
+      "name": "S2-T-I10 I11 I12: receipts, audit words and expiry are limited by the database",
+      "result": "pass"
+    },
+    {
+      "name": "S2-T-I07: an expired case accepts a receipt and an audit row but no change",
+      "result": "pass"
+    },
+    {
+      "name": "S2-T-R01: a missing or recent cutoff is refused and deletes nothing",
+      "result": "pass"
+    },
+    {
+      "name": "S2-T-R02 R04 R05 R06 R07: a purge removes exactly what is due and records it",
+      "result": "pass"
+    },
+    {
+      "name": "S2-T-R03: one call stops at 5,000 cases, and a locked case is skipped",
+      "result": "pass"
+    },
+    {
+      "name": "S2-T-H03 H04: closed column sets, no grant to PUBLIC, no caller-rights function",
+      "result": "pass"
+    },
+    {
+      "name": "G2 exit evidence",
+      "result": "pass"
+    },
+    {
+      "name": "S2-T-C01: a duplicate waits, then returns the recorded outcome and applies nothing",
+      "result": "pass"
+    },
+    {
+      "name": "S2-T-C02: when the first attempt rolls back, the waiting duplicate creates its own case",
+      "result": "pass"
+    },
+    {
+      "name": "S2-T-C03: expiry is decided after the lock is held, not when the request began",
+      "result": "pass"
+    },
+    {
+      "name": "S2-T-C04: two confirmations of one revision apply once",
+      "result": "pass"
+    },
+    {
+      "name": "S2-T-C05: two staged changes at one revision leave exactly one pending",
+      "result": "pass"
+    },
+    {
+      "name": "S2-T-C06: one Telegram message confirmed into two cases is accepted once",
+      "result": "pass"
+    },
+    {
+      "name": "S2-T-C07: eleven parallel denials are counted exactly, with one boundary record",
+      "result": "pass"
+    },
+    {
+      "name": "S2-T-C08: the purge skips a locked case and takes it on the next pass",
+      "result": "pass"
+    },
+    {
+      "name": "S2-T-C09 R08: a request waiting behind the purge, and a later replay, are denied like an unknown case",
+      "result": "pass"
+    },
+    {
+      "name": "S2-T-C11: a cancel racing a confirmation has one winner, in both orders",
+      "result": "pass"
+    },
+    {
+      "name": "S2-T-C12: a repeated cancel returns its first answer and never touches a newer change",
+      "result": "pass"
+    },
+    {
+      "name": "S2-T-V01 V02 V03 V04 V05: 400 random commands keep every rule",
+      "result": "pass"
+    },
+    {
+      "name": "S2-T-R09: overdue clean-up is detectable",
+      "result": "pass"
+    },
+    {
+      "name": "S2-T-C10: two new cases near the limit reach 21 at most",
+      "result": "pass"
+    },
+    {
+      "name": "S2-T-I09: the 21st case is refused with a recorded answer",
+      "result": "known gap"
+    },
+    {
+      "name": "S2-T-P11: the existing readiness check fails on each unsafe role change and recovers",
+      "result": "pass"
+    },
+    {
+      "name": "S2-T-F01: a connection killed before COMMIT leaves nothing",
+      "result": "pass"
+    },
+    {
+      "name": "S2-T-F02: when the reply to COMMIT is lost, the same request recovers the recorded answer",
+      "result": "pass"
+    },
+    {
+      "name": "S2-T-F03: lock and statement limits stop the work and leave nothing",
+      "result": "pass"
+    },
+    {
+      "name": "S2-T-F03: a connection that hit a time limit is thrown away",
+      "result": "known gap"
+    },
+    {
+      "name": "S2-T-F04: a permission removed mid-request is an error, never a success",
+      "result": "pass"
+    },
+    {
+      "name": "S2-T-F06: any other broken rule undoes everything, receipt included",
+      "result": "pass"
+    },
+    {
+      "name": "S2-T-F08: closing the database stops a running request and undoes it",
+      "result": "pass"
+    },
+    {
+      "name": "S2-T-D02: the operation deadline frees the caller, drops the connection and undoes the work",
+      "result": "pass"
+    },
+    {
+      "name": "S2-T-D03: no statement follows a COMMIT attempt",
+      "result": "known gap"
+    },
+    {
+      "name": "S2-T-D04: the database limits are nested",
+      "result": "known gap"
+    }
+  ]
+}

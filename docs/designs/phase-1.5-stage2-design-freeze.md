@@ -51,7 +51,7 @@ These four lines are the only permitted summary of Stage 2. They are not interch
 | Statement | Current value |
 |---|---|
 | Design approved | **Yes** — operator approval of revision 6, section by section, 2026-11-10; amended to revision 7 by the OD-3 decision, and to revision 8 by the approval of 2026-12-29 |
-| Implementation accepted | **No** — only gate G2 is accepted; G3 to G8 are not authorized |
+| Implementation accepted | **No** — only gates G2 and G3 are accepted; G4 to G8 are not authorized |
 | Requirements verified | **None** — 0 of 116 rows accepted. G2 tests have run; see `docs/project/G2_REPORT.md` |
 | Clinical readiness | **Explicitly out of scope** — synthetic data only; clinical recommendations remain disabled |
 
@@ -157,6 +157,9 @@ Silent edits are not permitted, including "just a comment" — H2 is exactly a c
 | 2026-12-29 | **G1 reopened** by that approval. The new G1 closure is not signed, so G2's authorization is suspended | Operator, recorded by author |
 | 2026-12-29 | **G1 signed and closed** against design revision 8 and matrix revision 3. **G2 authorized only, on a separate throwaway PostgreSQL 18 server.** Not authorized: G3 to G8, any change to the operator's own PostgreSQL server or `clinova_dev`, n8n publishing, deployment or real data. Whether the hashes were checked independently was not stated | Omar Mohammed, in writing |
 | 2026-12-29 | **G2 accepted** on the evidence in `docs/project/G2_REPORT.md`, without independent review. No matrix row is marked accepted. G3 is not authorized | Operator, in writing ("yes"), recorded by author |
+| 2026-12-29 | **G3 authorized only**, on a separate throwaway PostgreSQL 18 server | Operator, in writing (no name given in that message) |
+| 2026-12-29 | **Design defect found at G3:** §7.3 step 4 keeps a receipt for a refused 21st case, but §5.4 requires every receipt to reference a case. Needs a signed revision before G5. Design unchanged | Author |
+| 2026-12-29 | **G3 accepted** with the gaps listed in `docs/project/G3_REPORT.md`, without independent review. **Option A chosen** for the design defect: refuse the 21st case without a receipt. The design stays unchanged until a revision is signed. G4 is not authorized | Operator, in writing, recorded by author |
 
 ## 9. Gate status
 
@@ -164,7 +167,7 @@ Silent edits are not permitted, including "just a comment" — H2 is exactly a c
 |---|---|---|
 | G1 Design freeze | **Closed** 2026-12-29 for revision 8 and matrix 3 | Signed closure in §8. The 2026-11-10 closure (`phase-1.5-stage2-od3-decision.md` §6) covered revision 7 and matrix 2 only |
 | G2 Schema, roles and policies | **Accepted** 2026-12-29 by the operator. See `docs/project/G2_REPORT.md` | Requires a separate throwaway PostgreSQL 18 server; produces the forward-only migration and its privilege-negative evidence |
-| G3 Verification harness | Not authorized | Must follow G2 |
+| G3 Verification harness | **Accepted** 2026-12-29 by the operator, with its listed gaps | `docs/project/G3_REPORT.md`; 55 of 86 test IDs pass, 4 known gaps, 27 need later code |
 | G4 Ingress v2 | Not authorized | OD-3 grammar is now fixed: `confirm <revision> <kind>` |
 | G5 Repository | Not authorized | Follows G3 |
 | G6 Readiness replacement | Not authorized | Must reproduce the old policy failing |

@@ -1,0 +1,88 @@
+[
+  {
+    "family": "C",
+    "file": "supabase/migrations/20261229000300_case_store.sql",
+    "removed_or_changed": "unique (actor_key, telegram_message_id),",
+    "caught_by": [
+      "S2-T-C06"
+    ]
+  },
+  {
+    "family": "D",
+    "file": "src/db/postgres.js",
+    "removed_or_changed": "timers.setTimeout(() => cancel('database_timeout'), ms)",
+    "caught_by": [
+      "S2-T-D02"
+    ]
+  },
+  {
+    "family": "F",
+    "file": "src/db/postgres.js",
+    "removed_or_changed": "for (const op of outstanding) op.cancel('database_closed');",
+    "caught_by": [
+      "S2-T-F08"
+    ]
+  },
+  {
+    "family": "H",
+    "file": "supabase/migrations/20261229000300_case_store.sql",
+    "removed_or_changed": "reset role;",
+    "caught_by": [
+      "S2-T-H03",
+      "S2-T-H04"
+    ]
+  },
+  {
+    "family": "I",
+    "file": "supabase/migrations/20261229000300_case_store.sql",
+    "removed_or_changed": "deferrable initially deferred",
+    "caught_by": [
+      "S2-T-I03",
+      "S2-T-I05",
+      "S2-T-I06",
+      "S2-T-I08",
+      "S2-T-I10",
+      "S2-T-I11",
+      "S2-T-I12",
+      "S2-T-I07"
+    ]
+  },
+  {
+    "family": "P",
+    "file": "supabase/migrations/20261229000300_case_store.sql",
+    "removed_or_changed": "extraction_log_revision, updated_at) on",
+    "caught_by": [
+      "S2-T-P01",
+      "S2-T-P02",
+      "S2-T-P03",
+      "S2-T-P04",
+      "S2-T-P05",
+      "S2-T-P07"
+    ]
+  },
+  {
+    "family": "R",
+    "file": "supabase/migrations/20261229000300_case_store.sql",
+    "removed_or_changed": "interval '30 days' then",
+    "caught_by": [
+      "S2-T-R01",
+      "S2-T-R02",
+      "S2-T-R04",
+      "S2-T-R05",
+      "S2-T-R06",
+      "S2-T-R07"
+    ]
+  },
+  {
+    "family": "V",
+    "file": "tests/database/case-store-flow.mjs",
+    "removed_or_changed": "set revision = revision + 1, pending_kind = null, pending_revision = null, pending_payload = null,",
+    "caught_by": [
+      "S2-T-V01",
+      "S2-T-V02",
+      "S2-T-V03",
+      "S2-T-V04",
+      "S2-T-V05"
+    ]
+  }
+]

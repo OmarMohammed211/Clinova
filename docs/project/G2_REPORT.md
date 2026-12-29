@@ -14,7 +14,7 @@ Built against [design revision 8](../designs/phase-1.5-stage2-persistent-case-st
 | `tests/database/case-store-live.mjs` | Live tests. Builds its own server and deletes it |
 | [`docs/evidence/g2/catalog.txt`](../evidence/g2/catalog.txt) | Permissions, roles and row security as PostgreSQL reports them |
 
-Run it with `npm run test:case-store`. To write the evidence file again, set `G2_EVIDENCE=docs/evidence/g2` first.
+Run it with `node --test tests/database/case-store-live.mjs`; since G3, `npm run test:case-store` runs all suites. To write the evidence file again, set `G2_EVIDENCE=docs/evidence/g2` first.
 
 ## Exit evidence
 
@@ -55,7 +55,7 @@ The operator accepted the gate, not individual matrix rows, so none is marked ac
 ## Notes for later gates
 
 1. **Do not apply this migration to `clinova_dev` before G6.** The current readiness check requires zero table permissions, so the API would refuse to start.
-2. **G6:** `has_sequence_privilege` raises an error on anything that is not a sequence, and PostgreSQL may call it before filtering. The check must use `case when relkind = 'S'`. This happened in the first test run.
+2. **G6:** `has_sequence_privilege` raises an error on anything that is not a sequence, and PostgreSQL may call it before filtering. The current readiness check already guards against this with `CASE`; keep that.
 3. **Real use later:** the login that runs the purge needs `grant clinova_purge to <login> with inherit false, set true`.
 
 ## Undo

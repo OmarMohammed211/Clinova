@@ -1,69 +1,19 @@
-// Gate G2 evidence. Builds its own PostgreSQL server in a temporary folder, tests
-// the case_store migration on it, and deletes it. It never connects to another server.
-// Run: npm run test:case-store   (set PG_BIN if PostgreSQL 18 is installed elsewhere)
+// Schema, permission and retention tests for case_store (design 13.4, 13.5, 13.8).
+// Run all suites: npm run test:case-store   (set PG_BIN if PostgreSQL 18 is elsewhere)
 import test, { before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
 import { randomBytes, randomUUID } from 'node:crypto';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { createServer } from 'node:net';
-import { tmpdir } from 'node:os';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import pg from 'pg';
-import { applyBase, applyCaseStore, applyRoles, assertThrowaway } from '../../db/case-store/apply.mjs';
+import { applyBase, applyCaseStore, applyRoles, assertThrowaway, MIGRATION } from '../../db/case-store/apply.mjs';
+import { A, B, DB, TABLES, admin, asActor, backdate, bin, cleanEnv, counts, denied, full, one, openLogins, operator, password, port, purge, root,
+  runtime, startServer, stopServer, undone } from './case-store-harness.mjs';
+import { audit, cancel, claim, complete, confirm, lock, newCase, stage } from './case-store-flow.mjs';
 
-const BIN = process.env.PG_BIN ?? 'C:/Program Files/PostgreSQL/18/bin';
-const DB = 'clinova_g2_main';
-const A = '1001', B = '2002';
-const TABLES = ['case_audit', 'case_events', 'case_messages', 'cases', 'denial_counters', 'retention_runs'];
-const password = randomBytes(24).toString('hex');
-const cleanEnv = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(PG|CLINOVA_|SUPABASE_)/i.test(k)));
-const clients = [];
-let dir, port, admin, runtime, operator;
-
-const bin = (name, args, options = {}) => execFileSync(join(BIN, name), args, { env: cleanEnv, stdio: 'ignore', ...options });
-const connect = async (user, database = DB) => {
-  const c = new pg.Client({ host: '127.0.0.1', port, user, password, database, ssl: false, options: '-c search_path=pg_catalog' });
-  c.on('error', () => {});
-  await c.connect(); clients.push(c); return c;
-};
-const drop = async c => { clients.splice(clients.indexOf(c), 1); await c.end(); };
-const one = async (sql, params) => (await admin.query(sql, params)).rows[0];
-const denied = (promise, code = '42501') => assert.rejects(promise, e => { assert.equal(e.code, code, e.message); return true; });
-// Runs fn inside a transaction that is always undone.
-const undone = async (c, fn) => { await c.query('begin'); try { return await fn(); } finally { await c.query('rollback'); } };
-const asActor = async (actor, fn, c = runtime) => {
-  await c.query('begin');
-  try {
-    await c.query("select set_config('clinova.actor', $1, true)", [actor]);
-    const out = await fn((sql, params) => c.query(sql, params));
-    await c.query('commit'); return out;
-  } catch (cause) { await c.query('rollback'); throw cause; }
-};
-
-before(async () => {
-  dir = mkdtempSync(join(tmpdir(), 'clinova-g2-'));
-  port = await new Promise((ok, no) => { const s = createServer(); s.on('error', no); s.listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => ok(p)); }); });
-  assert.notEqual(port, 5432);
-  const pwfile = join(dir, 'pw');
-  writeFileSync(pwfile, password, { mode: 0o600 });
-  bin('initdb', ['-D', join(dir, 'data'), '-U', 'postgres', '-A', 'scram-sha-256', `--pwfile=${pwfile}`, '-E', 'UTF8', '--locale=C']);
-  rmSync(pwfile);
-  bin('pg_ctl', ['-D', join(dir, 'data'), '-l', join(dir, 'log'), '-w', '-o', `-p ${port} -c listen_addresses=127.0.0.1`, 'start']);
-  const root = await connect('postgres', 'postgres');
-  await root.query(`create database ${DB}`);
-  admin = await connect('postgres');
-});
-
-after(async () => {
-  await Promise.all(clients.map(c => c.end().catch(() => {})));
-  if (!dir) return;
-  try { bin('pg_ctl', ['-D', join(dir, 'data'), '-m', 'fast', '-w', 'stop']); }
-  finally { rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 }); }
-});
+before(startServer);
+after(stopServer);
 
 test('G2-GUARD refuses a wrong name and a server that holds clinova_dev, before any change', async () => {
-  const root = clients[0];
   for (const step of [assertThrowaway, applyBase, applyRoles, applyCaseStore]) await assert.rejects(step(root), /not named clinova_g2_/);
   await root.query('create database clinova_dev'); // a decoy on the throwaway server
   try { for (const step of [assertThrowaway, applyBase, applyRoles, applyCaseStore]) await assert.rejects(step(admin), /holds clinova_dev/); }
@@ -73,7 +23,7 @@ test('G2-GUARD refuses a wrong name and a server that holds clinova_dev, before 
   assert.equal((await one("select current_setting('server_version_num')::int / 10000 as v")).v, 18);
 });
 
-test('S2-T-I01 applies from empty; refuses missing or unsafe roles and leaves nothing behind', async () => {
+test('S2-T-I01: applies from empty; refuses missing or unsafe roles and leaves nothing behind', async () => {
   await applyBase(admin);
   const refused = async pattern => {
     await assert.rejects(applyCaseStore(admin), pattern);
@@ -93,12 +43,7 @@ test('S2-T-I01 applies from empty; refuses missing or unsafe roles and leaves no
   const { rows } = await admin.query("select tablename, tableowner from pg_tables where schemaname = 'case_store' order by 1");
   assert.deepEqual(rows, TABLES.map(tablename => ({ tablename, tableowner: 'clinova_case_owner' })));
 
-  await admin.query(`alter role clinova_runtime password '${password}'`);
-  await admin.query(`create role g2_operator login noinherit password '${password}'`);
-  await admin.query('grant clinova_purge to g2_operator with inherit false, set true');
-  await admin.query(`grant connect on database ${DB} to g2_operator`);
-  runtime = await connect('clinova_runtime');
-  operator = await connect('g2_operator');
+  await openLogins();
 });
 
 // Design 6.6 item 4: every entry whose holder is not the object's owner.
@@ -131,7 +76,7 @@ test('G2-ACL the 31 expected entries and nothing else, for every role', async ()
   assert.deepEqual(await acl(), EXPECTED);
 });
 
-test('S2-T-I02 a second apply changes no permission, policy or constraint', async () => {
+test('S2-T-I02: a second apply changes no permission, policy or constraint', async () => {
   const state = async () => JSON.stringify([await acl(), await policies(),
     (await admin.query("select conrelid::regclass::text t, conname, pg_get_constraintdef(oid) d from pg_constraint where connamespace = 'case_store'::regnamespace order by 1, 2")).rows,
     (await admin.query("select indexname, indexdef from pg_indexes where schemaname = 'case_store' order by 1")).rows]);
@@ -184,43 +129,16 @@ test('S2-DB-01 isolation: effective rights, membership, forced row security and 
   assert.deepEqual((await policies()).map(r => [r.p, r.qual, r.with_check]).sort((a, b) => a[0] < b[0] ? -1 : 1), expected);
 });
 
-test('S2-T-P11 role properties and ownership', async () => {
+test('S2-T-P11: role properties and ownership', async () => {
   const { rows } = await admin.query("select rolname, rolcanlogin, rolinherit, (rolsuper or rolbypassrls or rolcreaterole or rolcreatedb or rolreplication) as strong from pg_roles where rolname in ('clinova_case_owner', 'clinova_purge', 'clinova_runtime') order by 1");
   assert.deepEqual(rows.map(r => Object.values(r)), [['clinova_case_owner', false, false, false], [P, false, false, false], [R, true, false, false]]);
   assert.deepEqual((await admin.query("select * from pg_shdepend where deptype = 'o' and refobjid in ('clinova_runtime'::regrole, 'clinova_purge'::regrole)")).rows, []);
   for (const role of ['clinova_case_owner', P, 'postgres']) await denied(runtime.query(`set role ${role}`));
 });
 
-// --- the service's literal statements (design 7.2 to 7.5) ---
-const newCase = (q, actor, id = randomUUID(), ttl = 1800) =>
-  q('insert into case_store.cases (case_id, actor_key, expires_at) values ($1, $2, now() + make_interval(secs => $3)) returning case_id, revision', [id, actor, ttl]).then(r => r.rows[0]);
-const claim = (q, actor, update, id, message = null) => q(`insert into case_store.case_events
-  (actor_key, update_id, update_kind, telegram_message_id, request_digest, case_id) values ($1, $2, $3, $4, $5, $6)
-  on conflict (actor_key, update_id) do nothing returning actor_key`, [actor, update, 'message', message, randomBytes(32), id]);
-const lock = (q, id) => q(`select case_id, revision, log_revision, expires_at, pending_kind, pending_revision, pending_payload, pending_created_at,
-  resolutions, reconciled_revision, product, extraction_log_revision from case_store.cases where case_id = $1 for update`, [id]).then(r => r.rows[0]);
-const stage = (q, id, revision, kind, payload) => q(`update case_store.cases set pending_kind = $3, pending_revision = revision, pending_payload = $4::jsonb,
-  pending_created_at = now(), updated_at = now() where case_id = $1 and revision = $2 and pending_kind is null and expires_at > clock_timestamp() returning revision`, [id, revision, kind, payload]);
-const confirm = (q, id, revision, kind, actor, message, body) => q(`with applied as (
-  update case_store.cases set revision = revision + 1, log_revision = log_revision + 1, pending_kind = null, pending_revision = null, pending_payload = null,
-    pending_created_at = null, resolutions = $6::jsonb, reconciled_revision = case when $7::boolean then revision + 1 else null end, product = $8::jsonb, updated_at = now()
-   where case_id = $1 and revision = $2 and pending_kind = $3 and pending_revision = $2 and expires_at > clock_timestamp() returning revision, log_revision)
-  insert into case_store.case_messages (case_id, actor_key, message_seq, telegram_message_id, body, confirmed_revision)
-  select $1, $4, log_revision, $5, $9, revision from applied returning message_row_id`, [id, revision, kind, actor, message, '{}', kind === 'reconciliation', '{}', body]);
-const cancel = (q, id, revision) => q(`update case_store.cases set revision = revision + 1, pending_kind = null, pending_revision = null, pending_payload = null,
-  pending_created_at = null, updated_at = now() where case_id = $1 and revision = $2 and pending_kind is not null and pending_revision = $2
-  and expires_at > clock_timestamp() returning revision`, [id, revision]);
-const audit = (q, actor, id, update, before_, after_, kind, outcome, reason = null) => q(`insert into case_store.case_audit
-  (case_id, update_id, actor_key, revision_before, revision_after, change_kind, outcome, reason_code, retain_until)
-  values ($1, $2, $3, $4, $5, $6, $7, $8, now() + interval '31 days')`, [id, update, actor, before_, after_, kind, outcome, reason]);
-const complete = (q, actor, update, status, payload, revision) => q(`update case_store.case_events set outcome_status = $3, outcome_payload = $4::jsonb,
-  resulting_revision = $5, completed_at = now() where actor_key = $1 and update_id = $2 and completed_at is null`, [actor, update, status, JSON.stringify(payload), revision]);
-const full = id => one('select * from case_store.cases where case_id = $1', [id]);
-// Moves a case into the past as the administrator; the service itself may not.
-const backdate = (id, interval) => admin.query('update case_store.cases set created_at = now() - $2::interval - interval \'30 minutes\', expires_at = now() - $2::interval where case_id = $1', [id, interval]);
 let main;
 
-test('S2-T-I03, I05, I06 every statement the service needs runs as clinova_runtime and stays consistent', async () => {
+test('S2-T-I03 I05 I06: every statement the service needs runs as clinova_runtime and stays consistent', async () => {
   main = randomUUID();
   await asActor(A, async q => { // /case_new: the receipt is claimed before the case exists
     assert.equal((await claim(q, A, 1, main)).rowCount, 1);
@@ -286,7 +204,7 @@ test('DEC-07 cancel raises the revision, applies nothing, and an old confirmatio
   assert.deepEqual([c.revision, c.log_revision, c.pending_payload, c.resolutions], [4, 1, null, { weight: 1 }]);
 });
 
-test('S2-T-I04 another actor, or no actor, sees and changes nothing', async () => {
+test('S2-T-I04: another actor, or no actor, sees and changes nothing', async () => {
   for (const actor of [B, '']) await asActor(actor, async q => {
     assert.equal(await lock(q, main), undefined);
     for (const t of ['cases', 'case_messages', 'case_events', 'denial_counters']) assert.equal((await q(`select * from case_store.${t}`)).rowCount, 0, t);
@@ -311,7 +229,7 @@ test('Section 7.4 denial counter counts per actor and is readable only by that a
   assert.deepEqual(rows.map(r => r.column_name), ['actor_key', 'denials', 'window_start']);
 });
 
-test('S2-T-P01 to P07 forbidden statements fail with 42501', async () => {
+test('S2-T-P01 P02 P03 P04 P05 P07: forbidden statements fail with 42501', async () => {
   const all = [
     'select * from case_store.case_audit', 'insert into case_store.case_audit default values returning audit_id',
     ...['update case_store.case_messages set body = \'x\'', 'update case_store.case_audit set reason_code = null', 'update case_store.case_events set claimed_at = now()',
@@ -326,7 +244,7 @@ test('S2-T-P01 to P07 forbidden statements fail with 42501', async () => {
   for (const sql of all) await assert.rejects(asActor(A, q => q(sql)), e => { assert.equal(e.code, '42501', `${sql}: ${e.message}`); return true; });
 });
 
-test('S2-T-P05, P06, P12 the purge role can only call the function', async () => {
+test('S2-T-P05 P06 P12: the purge role can only call the function', async () => {
   await denied(operator.query("select * from case_store.purge_expired(now() - interval '30 days')"));
   await operator.query('set role clinova_purge');
   for (const t of TABLES) for (const sql of [`select * from case_store.${t}`, `delete from case_store.${t}`, `insert into case_store.${t} default values`]) await denied(operator.query(sql));
@@ -335,7 +253,7 @@ test('S2-T-P05, P06, P12 the purge role can only call the function', async () =>
   assert.deepEqual(f, { prosecdef: true, owner: 'clinova_case_owner', proconfig: ['search_path=pg_catalog, case_store'] });
 });
 
-test('S2-T-P13 forced row security binds the owner too', async () => {
+test('S2-T-P13: forced row security binds the owner too', async () => {
   await undone(admin, async () => {
     await admin.query('set local role clinova_case_owner');
     assert.ok((await admin.query('select 1 from case_store.cases')).rowCount > 0);
@@ -354,7 +272,7 @@ test('S2-CF-01 all 14 partial pending combinations are refused; none and all are
   await undone(admin, () => denied(admin.query("insert into case_store.cases (actor_key, expires_at, pending_kind, pending_revision, pending_payload, pending_created_at) values ('1', now() + interval '1 hour', 'product', 1, '{}', now())"), '23514'));
 });
 
-test('S2-T-I08 a receipt without its case fails at COMMIT, not at the statement', async () => {
+test('S2-T-I08: a receipt without its case fails at COMMIT, not at the statement', async () => {
   await runtime.query('begin');
   await runtime.query("select set_config('clinova.actor', $1, true)", [A]);
   assert.equal((await claim((s, p) => runtime.query(s, p), A, 50, randomUUID())).rowCount, 1);
@@ -362,7 +280,7 @@ test('S2-T-I08 a receipt without its case fails at COMMIT, not at the statement'
   assert.equal((await one('select count(*)::int n from case_store.case_events where update_id = 50')).n, 0);
 });
 
-test('S2-T-I10, I11, I12 receipts, audit words and expiry are limited by the database', async () => {
+test('S2-T-I10 I11 I12: receipts, audit words and expiry are limited by the database', async () => {
   await asActor(A, q => claim(q, A, 60, main));
   const receipt = payload => asActor(A, q => complete(q, A, 60, 'invalid_input', payload, null));
   for (const key of ['confirmation_token', 'weight', 'renal', 'text']) await denied(receipt({ status: 'invalid_input', [key]: 'x' }), '23514');
@@ -381,7 +299,7 @@ test('S2-T-I10, I11, I12 receipts, audit words and expiry are limited by the dat
   await undone(admin, () => newCase((s, p) => admin.query(s, p), A, randomUUID(), 24 * 3600));
 });
 
-test('S2-T-I07 an expired case accepts a receipt and an audit row but no change', async () => {
+test('S2-T-I07: an expired case accepts a receipt and an audit row but no change', async () => {
   const id = (await asActor(A, q => newCase(q, A))).case_id;
   await backdate(id, '1 second');
   await asActor(A, async q => {
@@ -396,23 +314,14 @@ test('S2-T-I07 an expired case accepts a receipt and an audit row but no change'
 });
 
 // --- retention ---
-const purge = async cutoff => {
-  await operator.query('set role clinova_purge');
-  try { return (await operator.query(`select * from case_store.purge_expired(${cutoff})`)).rows[0]; }
-  finally { await operator.query('reset role'); }
-};
-const counts = async () => one(`select (select count(*)::int from case_store.cases) cases, (select count(*)::int from case_store.case_messages) messages,
-  (select count(*)::int from case_store.case_events) events, (select count(*)::int from case_store.case_audit) audit,
-  (select count(*)::int from case_store.denial_counters) counters, (select count(*)::int from case_store.retention_runs) runs`);
-
-test('S2-T-R01 a missing or recent cutoff is refused and deletes nothing', async () => {
+test('S2-T-R01: a missing or recent cutoff is refused and deletes nothing', async () => {
   await backdate(main, '40 days');
   const start = await counts();
   for (const cutoff of ['null', 'now()', "now() - interval '29 days'"]) await assert.rejects(purge(cutoff), /at least 30 days old/);
   assert.deepEqual(await counts(), start);
 });
 
-test('S2-T-R02, R04, R05, R06, R07 a purge removes exactly what is due and records it', async () => {
+test('S2-T-R02 R04 R05 R06 R07: a purge removes exactly what is due and records it', async () => {
   await admin.query(`insert into case_store.case_audit (actor_key, change_kind, outcome, occurred_at, retain_until) values
     ('${A}', 'ownership_denied', 'denied', now() - interval '32 days', now() - interval '1 day')`);
   await admin.query(`insert into case_store.denial_counters values ('${A}', now() - interval '25 hours', 3), ('${A}', now() - interval '23 hours', 3)`);
@@ -427,7 +336,7 @@ test('S2-T-R02, R04, R05, R06, R07 a purge removes exactly what is due and recor
 
   const result = await purge("now() - interval '30 days'");
   assert.deepEqual(result, { deleted_cases: 1, deleted_messages: due.m, deleted_events: due.e, deleted_audit_rows: 1, deleted_denial_counters: 1 });
-  assert.deepEqual(await counts(), { cases: start.cases - 1, messages: start.messages - due.m, events: start.events - due.e, audit: start.audit, counters: start.counters - 1, runs: 1 });
+  assert.deepEqual(await counts(), { cases: start.cases - 1, case_messages: start.case_messages - due.m, case_events: start.case_events - due.e, case_audit: start.case_audit, denial_counters: start.denial_counters - 1, retention_runs: 1 });
   assert.equal(await full(main), undefined);
   assert.ok((await one('select count(*)::int n from case_store.case_audit where case_id = $1', [main])).n > 0, 'audit outlives the case');
   const run = await one('select * from case_store.retention_runs');
@@ -436,7 +345,7 @@ test('S2-T-R02, R04, R05, R06, R07 a purge removes exactly what is due and recor
   assert.deepEqual(rows, [{ actor_key: 'system:retention', outcome: 'purged', case_id: null, year: true }]);
 });
 
-test('S2-T-R03 one call stops at 5,000 cases, and a locked case is skipped', async () => {
+test('S2-T-R03: one call stops at 5,000 cases, and a locked case is skipped', async () => {
   await admin.query(`insert into case_store.cases (actor_key, created_at, expires_at) select '${B}', now() - interval '41 days', now() - interval '40 days' - n * interval '1 second' from generate_series(1, 5002) n`);
   await undone(admin, async () => {
     await admin.query('select 1 from case_store.cases where expires_at = (select max(expires_at) from case_store.cases where actor_key = $1) and actor_key = $1 for update', [B]);
@@ -445,6 +354,15 @@ test('S2-T-R03 one call stops at 5,000 cases, and a locked case is skipped', asy
   });
   assert.equal((await purge("now() - interval '30 days'")).deleted_cases, 1);
   assert.equal((await purge("now() - interval '30 days'")).deleted_cases, 0);
+});
+
+test('S2-T-H03 H04: closed column sets, no grant to PUBLIC, no caller-rights function', async () => {
+  const columns = async t => (await admin.query("select column_name from information_schema.columns where table_schema = 'case_store' and table_name = $1 order by ordinal_position", [t])).rows.map(r => r.column_name).join(' ');
+  assert.equal(await columns('case_events'), 'actor_key update_id update_kind telegram_message_id request_digest case_id outcome_status outcome_payload resulting_revision claimed_at completed_at');
+  assert.equal(await columns('case_audit'), 'audit_id case_id update_id actor_key revision_before revision_after change_kind outcome reason_code confirmation_fingerprint field_name occurred_at retain_until');
+  const sql = readFileSync(new URL(`../../supabase/migrations/${MIGRATION}`, import.meta.url), 'utf8');
+  assert.doesNotMatch(sql, /grant [^;]* to [^;]*public/i);
+  assert.doesNotMatch(sql, /security invoker/i);
 });
 
 test('G2 exit evidence', async () => {
