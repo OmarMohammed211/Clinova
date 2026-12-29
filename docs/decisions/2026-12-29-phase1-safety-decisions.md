@@ -55,4 +55,4 @@ The operator answered 14 review points on the revision ("all recommended, except
 - **DEC-08, confirmed:** three attempts in all, the first request and two resends, waiting 250 ms and 1 000 ms. G4 builds this; G7 publishes it.
 - **DEC-11, extended:** the revision also covers DCR-08, DCR-09 (`MAINTAIN`) and RP-14 (the service may not update `expires_at`).
 
-The approval reopened G1. **The new G1 closure is not signed, so G2 may not start.**
+The approval reopened G1. The operator signed the new closure the same day, authorizing G2 only, on a separate throwaway PostgreSQL 18 server.

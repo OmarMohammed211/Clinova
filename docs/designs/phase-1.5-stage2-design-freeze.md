@@ -51,8 +51,8 @@ These four lines are the only permitted summary of Stage 2. They are not interch
 | Statement | Current value |
 |---|---|
 | Design approved | **Yes** — operator approval of revision 6, section by section, 2026-11-10; amended to revision 7 by the OD-3 decision, and to revision 8 by the approval of 2026-12-29 |
-| Implementation accepted | **No** — not started, not authorized |
-| Requirements verified | **None** — 0 of 116 rows accepted; no test has been run |
+| Implementation accepted | **No** — only gate G2 is accepted; G3 to G8 are not authorized |
+| Requirements verified | **None** — 0 of 116 rows accepted. G2 tests have run; see `docs/project/G2_REPORT.md` |
 | Clinical readiness | **Explicitly out of scope** — synthetic data only; clinical recommendations remain disabled |
 
 A green automated suite would change only "requirements verified" for the rows it covers. It would not change "implementation accepted", and it can never change "clinical readiness".
@@ -60,7 +60,7 @@ A green automated suite would change only "requirements verified" for the rows i
 ## 3. Non-negotiables carried forward
 
 1. **OD-3 was decided in writing, and stays decided unless re-opened in writing.** Option A (A-plain) was recorded on 2026-11-10 by Omar Mohammed. No implementation may re-open it, silently re-select it, or partially apply it: H1–H3 are one coupled change, and a comment that changes behaviour when copied is a breach.
-2. **G1 closes explicitly after the OD-3 decision.** The decision is recorded and G1 was **closed** on 2026-11-10 for revision 7, and **reopened** by revision 8 on 2026-12-29 (§9). Design approval still did not authorize coding on its own: G1 was a separate signed act, and it authorizes G2 only.
+2. **G1 closes explicitly after the OD-3 decision.** The decision is recorded and G1 was **closed** on 2026-11-10 for revision 7, **reopened** by revision 8, and **closed** again for revision 8 on 2026-12-29 (§8, §9). Design approval still did not authorize coding on its own: G1 was a separate signed act, and it authorizes G2 only.
 3. **RR-1 and RR-2 stay in the implementation risk register.** The runtime credential can impersonate any actor through the actor GUC; the owner can rewrite audit. An exact privilege matrix does not reduce either.
 4. **The eight gates stay sequential.** Automated tests cannot substitute for database, workflow, cloud or operational evidence. G3 proves the tests can fail; G8 requires a live acceptance run and an induced alert.
 5. **The historical baseline stays untouched.** New work cites the frozen pair, never the baseline.
@@ -155,13 +155,15 @@ Silent edits are not permitted, including "just a comment" — H2 is exactly a c
 | 2026-12-29 | Design revision 8 and matrix revision 3 issued as new files; revision 7 and matrix 2 unchanged in place. Counts 86 test / 28 review / 2 partial / 0 blocked; 116 rows; no row accepted | Author, on operator instruction |
 | 2026-12-29 | **Revision 8 and matrix 3 approved** as the authoritative pair, replacing revision 7 and matrix 2. Signed "omar". Whether the operator checked the hashes was not stated, so this record does not claim it | Operator, in writing |
 | 2026-12-29 | **G1 reopened** by that approval. The new G1 closure is not signed, so G2's authorization is suspended | Operator, recorded by author |
+| 2026-12-29 | **G1 signed and closed** against design revision 8 and matrix revision 3. **G2 authorized only, on a separate throwaway PostgreSQL 18 server.** Not authorized: G3 to G8, any change to the operator's own PostgreSQL server or `clinova_dev`, n8n publishing, deployment or real data. Whether the hashes were checked independently was not stated | Omar Mohammed, in writing |
+| 2026-12-29 | **G2 accepted** on the evidence in `docs/project/G2_REPORT.md`, without independent review. No matrix row is marked accepted. G3 is not authorized | Operator, in writing ("yes"), recorded by author |
 
 ## 9. Gate status
 
 | Gate | Status | Evidence |
 |---|---|---|
-| G1 Design freeze | **Reopened** 2026-12-29 by revision 8. New closure **not signed** | The 2026-11-10 closure (`phase-1.5-stage2-od3-decision.md` §6) covered revision 7 and matrix 2 only |
-| G2 Schema, roles and policies | **Suspended** until G1 closes again; not started | Requires a separate throwaway PostgreSQL 18 server; produces the forward-only migration and its privilege-negative evidence |
+| G1 Design freeze | **Closed** 2026-12-29 for revision 8 and matrix 3 | Signed closure in §8. The 2026-11-10 closure (`phase-1.5-stage2-od3-decision.md` §6) covered revision 7 and matrix 2 only |
+| G2 Schema, roles and policies | **Accepted** 2026-12-29 by the operator. See `docs/project/G2_REPORT.md` | Requires a separate throwaway PostgreSQL 18 server; produces the forward-only migration and its privilege-negative evidence |
 | G3 Verification harness | Not authorized | Must follow G2 |
 | G4 Ingress v2 | Not authorized | OD-3 grammar is now fixed: `confirm <revision> <kind>` |
 | G5 Repository | Not authorized | Follows G3 |
@@ -175,7 +177,7 @@ G1 authorizes G2 only. A closed G1 is not an implementation acceptance, and it c
 
 The same applies to revision 8 and matrix 3: their status lines say they were issued for approval. The approval is recorded in §8.
 
-## 10. Decisions at the reopening of G1
+## 10. Decisions at the G1 closure of 2026-12-29
 
 The design (§14.3) asks for a list of every decision at G1. All 13 are decided.
 

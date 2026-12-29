@@ -7,7 +7,7 @@ This list authorizes nothing. Details are in the [revision 8 draft](../designs/p
 | | What | Blocks |
 |---|---|---|
 | A | ~~14 answers on the draft~~ **Received 2026-12-29; the draft is updated** | Nothing |
-| B | Revision 8 approved 2026-12-29. **Next: sign the G1 closure** | Starting G2 |
+| B | ~~Your two signatures~~ **Both received 2026-12-29.** G2 accepted the same day ([report](G2_REPORT.md)). **Next: say whether G3 may start** | Starting G3 |
 | C | Three test results | OPS-08: Phase 4. AUTH-11: evidence for version 18. INT-12: G4 |
 | D | An independent reviewer | Any claim of independent review |
 
@@ -47,14 +47,14 @@ Reply texts for RP-04:
 
 ## B. Signatures
 
-**Only step 4 is left.** The order is:
+**All done.** The order was:
 
 1. ~~You answer A. I update the draft.~~ Done.
 2. ~~You tell me to apply it.~~ Done. The frozen files stayed unchanged.
 3. ~~You approve the two new files.~~ Done, 2026-12-29. You did not say whether you checked the hashes.
-4. You sign a **new G1 closure**, separately. Only then can G2 start.
+4. ~~You sign a new G1 closure.~~ Done, 2026-12-29. G2 is built, tested and accepted.
 
-Also tell me when to commit and push. None of the revision 8 work is committed.
+Revision 8 is committed (`c187515`).
 
 ## C. Test results
 

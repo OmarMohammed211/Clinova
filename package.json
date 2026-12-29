@@ -10,6 +10,7 @@
     "start": "node src/server.js",
     "test": "node --test",
     "test:postgres": "node --test tests/database/postgres-live.mjs",
+    "test:case-store": "node --test tests/database/case-store-live.mjs",
     "start:safety": "node src/api/start.js"
   },
   "devDependencies": {

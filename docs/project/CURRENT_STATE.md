@@ -24,7 +24,7 @@ The operator approved the Phase 0 baseline on 2026-12-29, together with this cho
 | OpenAI extraction adapter | Present, not connected |
 | Clinical database migrations | Written; not used by the safety API. Run unchanged on local PostgreSQL, except for the pgvector line |
 | Local PostgreSQL setup | Built and tested on a disposable 18.6 server; not yet run on the operator's server. See the [guide](../local-postgresql.md) and [decision](../decisions/2026-12-29-local-postgresql.md) |
-| Persistent cases (Stage 2) | Design revision 8 and matrix revision 3 approved 2026-12-29. G1 reopened, its new closure not signed; G2 suspended; no code |
+| Persistent cases (Stage 2) | Design revision 8 and matrix revision 3 approved 2026-12-29. G1 closed again the same day. G2 (schema, roles, policies) is [built and tested](G2_REPORT.md) on a throwaway server, and accepted. No service code uses it |
 
 ## Evidence
 
@@ -38,6 +38,7 @@ Run on Windows, Node 24.20.0, npm 11.19.0.
 | `n8n/build`: `node validate-workflow.mjs` | Pass, exit 0 | Cloud configuration |
 | `npm run test:postgres` | 1 passed, exit 0, on a disposable PostgreSQL 18.6 set up by `db/local/setup.sql` | The operator's own server, Cloud, case persistence |
 | `db/local/verify.sql` | Pass on the same disposable server | The operator's own server |
+| `npm run test:case-store` | 22 passed, exit 0, on a throwaway PostgreSQL 18.6 | The operator's own server; the service itself |
 | `npm audit --omit=dev` | 0 vulnerabilities | Unpublished vulnerabilities |
 
 **Historical only, not re-run:** live SQL 1/1 and operator negatives 15/15 on PostgreSQL 17.11; Cloud publication and Telegram delivery (operator-reported). See the [Stage 1 record](../phase1.5-stage1-verification.md).
@@ -61,7 +62,7 @@ Run on Windows, Node 24.20.0, npm 11.19.0.
 5. A lost confirmation token blocks changes to that case until it expires; no command cancels a pending change. Revision 8 designs one; it is not built.
 6. `supabase/.temp` links this checkout to a cloud project. Confirm the target before any Supabase CLI command, and use local-only commands for G2.
 7. The PostgreSQL 18 service on port 5432 is the new local target. It listens on all network interfaces; the guide has an optional step to limit it.
-8. G2 waits for the operator to sign a new G1 closure against revision 8. It then needs a separate throwaway PostgreSQL 18 server.
+8. G3 is not authorized. Do not apply its migration to `clinova_dev` before G6: the API would refuse to start.
 9. `main` holds only the initial commit. No CI exists.
 
 ## Next steps
@@ -69,5 +70,5 @@ Run on Windows, Node 24.20.0, npm 11.19.0.
 1. Phase 1: done. The [safety contract](SAFETY_CONTRACT_DRAFT.md) was approved on 2026-12-29.
 2. Phase 2: [review](PHASE2_STAGE1_REVIEW.md) and corrections done. The operator accepted the Stage 1 baseline on 2026-12-29, at `0a19440`.
 3. Phase 4: the operator runs the [local PostgreSQL guide](../local-postgresql.md), including both live checks.
-4. Phases 5 and 6: sign the new G1 closure, then build gate by gate from G2.
+4. Phases 5 and 6: G2 is accepted. Next, authorize G3 and continue gate by gate.
 5. Phase 3: n8n Cloud preflight, required before G4.

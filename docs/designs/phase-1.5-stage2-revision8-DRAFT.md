@@ -1,6 +1,6 @@
 # Phase 1.5 / Stage 2 — Revision 8 / Matrix 3 — delta, approved and applied
 
-**Status: applied on 2026-12-29 to [design revision 8](phase-1.5-stage2-persistent-case-storage-rev8.md) and [matrix revision 3](phase-1.5-stage2-acceptance-matrix-rev3.md), which the operator approved the same day.** Those two files are authoritative; this one is the record of what changed. The text below was written before approval. G1 is reopened and its new closure is not signed. Prepared and amended 2026-12-29 on branch `arena/c724e3ea-clinova` at `b9b7489`.
+**Status: applied on 2026-12-29 to [design revision 8](phase-1.5-stage2-persistent-case-storage-rev8.md) and [matrix revision 3](phase-1.5-stage2-acceptance-matrix-rev3.md), which the operator approved the same day.** Those two files are authoritative; this one is the record of what changed. The text below was written before approval. The operator closed G1 again the same day. Prepared and amended 2026-12-29 on branch `arena/c724e3ea-clinova` at `b9b7489`.
 
 This document does not change design revision 7 or matrix revision 2. It authorizes no gate, migration, grant, workflow change, publication or deployment. Phase 2 acceptance is not production or clinical readiness. Synthetic data only; clinical recommendations remain disabled.
 

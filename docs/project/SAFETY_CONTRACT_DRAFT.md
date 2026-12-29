@@ -238,7 +238,7 @@ Two related facts are easy to miss:
 | Uncertain result | Reported as unavailable; the work may still have been applied | Reported as unavailable; the receipt tells the truth on retry |
 | Restart | All cases lost | Cases, pending changes and receipts survive |
 
-**The six Stage 2 tables.** All are in the `case_store` schema. None exists yet, and there is no seventh. Lines refer to the [frozen design](../designs/phase-1.5-stage2-persistent-case-storage.md).
+**The six Stage 2 tables.** All are in the `case_store` schema. They exist only in the G2 migration, tested on a throwaway server; no service uses them. There is no seventh. Lines refer to the [frozen design](../designs/phase-1.5-stage2-persistent-case-storage.md).
 
 | Table | Line | Purpose |
 |---|---|---|
@@ -530,7 +530,7 @@ OD-3 is closed: Option A.
 
 ## Corrections needed in the frozen design
 
-Found by reading. **All are resolved in design revision 8 and matrix revision 3, which the operator approved on 2026-12-29** ([freeze record](../designs/phase-1.5-stage2-design-freeze.md)). None is built. G2 still waits for a new G1 closure. The table describes revision 7.
+Found by reading. **All are resolved in design revision 8 and matrix revision 3, which the operator approved on 2026-12-29** ([freeze record](../designs/phase-1.5-stage2-design-freeze.md)). G1 was closed again the same day. The database parts are [built at G2](G2_REPORT.md) and accepted; the rest is not built. The table describes revision 7.
 
 **DEC-03 does not replace these.** It decides only which database Stage 2 is tested on. The answer was A, so DCR-02 applies as well.
 

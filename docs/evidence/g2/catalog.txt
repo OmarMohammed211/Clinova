@@ -1,0 +1,175 @@
+== Server version ==
+                                 version                                 | server_version_num
+-------------------------------------------------------------------------+--------------------
+ PostgreSQL 18.6 on x86_64-windows, compiled by msvc-19.44.35228, 64-bit | 180006
+(1 row)
+
+
+== Every permission held by a role other than the owner ==
+                          item
+--------------------------------------------------------
+ case_audit clinova_runtime INSERT
+ case_audit_audit_id_seq clinova_runtime USAGE
+ case_events clinova_runtime INSERT
+ case_events clinova_runtime SELECT
+ case_events.completed_at clinova_runtime UPDATE
+ case_events.outcome_payload clinova_runtime UPDATE
+ case_events.outcome_status clinova_runtime UPDATE
+ case_events.resulting_revision clinova_runtime UPDATE
+ case_messages clinova_runtime INSERT
+ case_messages clinova_runtime SELECT
+ case_messages_message_row_id_seq clinova_runtime USAGE
+ cases clinova_runtime INSERT
+ cases clinova_runtime SELECT
+ cases.extraction_log_revision clinova_runtime UPDATE
+ cases.extraction_snapshot clinova_runtime UPDATE
+ cases.log_revision clinova_runtime UPDATE
+ cases.pending_created_at clinova_runtime UPDATE
+ cases.pending_kind clinova_runtime UPDATE
+ cases.pending_payload clinova_runtime UPDATE
+ cases.pending_revision clinova_runtime UPDATE
+ cases.product clinova_runtime UPDATE
+ cases.reconciled_revision clinova_runtime UPDATE
+ cases.resolutions clinova_runtime UPDATE
+ cases.revision clinova_runtime UPDATE
+ cases.updated_at clinova_runtime UPDATE
+ denial_counters clinova_runtime INSERT
+ denial_counters clinova_runtime SELECT
+ denial_counters.denials clinova_runtime UPDATE
+ purge_expired() clinova_purge EXECUTE
+ schema clinova_purge USAGE
+ schema clinova_runtime USAGE
+(31 rows)
+
+
+== Tables and sequences: \dp ==
+                                                                                                            Access privileges
+   Schema   |               Name               |   Type   |               Access privileges                |           Column privileges            |                                      Policies
+------------+----------------------------------+----------+------------------------------------------------+----------------------------------------+-------------------------------------------------------------------------------------
+ case_store | case_audit                       | table    | clinova_case_owner=arwdDxtm/clinova_case_owner+|                                        | audit_insert (a):                                                                  +
+            |                                  |          | clinova_runtime=a/clinova_case_owner           |                                        |   (c): (actor_key = NULLIF(current_setting('clinova.actor'::text, true), ''::text))+
+            |                                  |          |                                                |                                        |   to: clinova_runtime                                                              +
+            |                                  |          |                                                |                                        | case_audit_owner:                                                                  +
+            |                                  |          |                                                |                                        |   (u): true                                                                        +
+            |                                  |          |                                                |                                        |   (c): true                                                                        +
+            |                                  |          |                                                |                                        |   to: clinova_case_owner
+ case_store | case_audit_audit_id_seq          | sequence | clinova_case_owner=rwU/clinova_case_owner     +|                                        |
+            |                                  |          | clinova_runtime=U/clinova_case_owner           |                                        |
+ case_store | case_events                      | table    | clinova_case_owner=arwdDxtm/clinova_case_owner+| outcome_status:                       +| case_events_owner:                                                                 +
+            |                                  |          | clinova_runtime=ar/clinova_case_owner          |   clinova_runtime=w/clinova_case_owner+|   (u): true                                                                        +
+            |                                  |          |                                                | outcome_payload:                      +|   (c): true                                                                        +
+            |                                  |          |                                                |   clinova_runtime=w/clinova_case_owner+|   to: clinova_case_owner                                                           +
+            |                                  |          |                                                | resulting_revision:                   +| events_insert (a):                                                                 +
+            |                                  |          |                                                |   clinova_runtime=w/clinova_case_owner+|   (c): (actor_key = NULLIF(current_setting('clinova.actor'::text, true), ''::text))+
+            |                                  |          |                                                | completed_at:                         +|   to: clinova_runtime                                                              +
+            |                                  |          |                                                |   clinova_runtime=w/clinova_case_owner | events_select (r):                                                                 +
+            |                                  |          |                                                |                                        |   (u): (actor_key = NULLIF(current_setting('clinova.actor'::text, true), ''::text))+
+            |                                  |          |                                                |                                        |   to: clinova_runtime                                                              +
+            |                                  |          |                                                |                                        | events_update (w):                                                                 +
+            |                                  |          |                                                |                                        |   (u): (actor_key = NULLIF(current_setting('clinova.actor'::text, true), ''::text))+
+            |                                  |          |                                                |                                        |   (c): (actor_key = NULLIF(current_setting('clinova.actor'::text, true), ''::text))+
+            |                                  |          |                                                |                                        |   to: clinova_runtime
+ case_store | case_messages                    | table    | clinova_case_owner=arwdDxtm/clinova_case_owner+|                                        | case_messages_owner:                                                               +
+            |                                  |          | clinova_runtime=ar/clinova_case_owner          |                                        |   (u): true                                                                        +
+            |                                  |          |                                                |                                        |   (c): true                                                                        +
+            |                                  |          |                                                |                                        |   to: clinova_case_owner                                                           +
+            |                                  |          |                                                |                                        | messages_insert (a):                                                               +
+            |                                  |          |                                                |                                        |   (c): (actor_key = NULLIF(current_setting('clinova.actor'::text, true), ''::text))+
+            |                                  |          |                                                |                                        |   to: clinova_runtime                                                              +
+            |                                  |          |                                                |                                        | messages_select (r):                                                               +
+            |                                  |          |                                                |                                        |   (u): (actor_key = NULLIF(current_setting('clinova.actor'::text, true), ''::text))+
+            |                                  |          |                                                |                                        |   to: clinova_runtime
+ case_store | case_messages_message_row_id_seq | sequence | clinova_case_owner=rwU/clinova_case_owner     +|                                        |
+            |                                  |          | clinova_runtime=U/clinova_case_owner           |                                        |
+ case_store | cases                            | table    | clinova_case_owner=arwdDxtm/clinova_case_owner+| revision:                             +| cases_insert (a):                                                                  +
+            |                                  |          | clinova_runtime=ar/clinova_case_owner          |   clinova_runtime=w/clinova_case_owner+|   (c): (actor_key = NULLIF(current_setting('clinova.actor'::text, true), ''::text))+
+            |                                  |          |                                                | log_revision:                         +|   to: clinova_runtime                                                              +
+            |                                  |          |                                                |   clinova_runtime=w/clinova_case_owner+| cases_owner:                                                                       +
+            |                                  |          |                                                | pending_kind:                         +|   (u): true                                                                        +
+            |                                  |          |                                                |   clinova_runtime=w/clinova_case_owner+|   (c): true                                                                        +
+            |                                  |          |                                                | pending_revision:                     +|   to: clinova_case_owner                                                           +
+            |                                  |          |                                                |   clinova_runtime=w/clinova_case_owner+| cases_select (r):                                                                  +
+            |                                  |          |                                                | pending_payload:                      +|   (u): (actor_key = NULLIF(current_setting('clinova.actor'::text, true), ''::text))+
+            |                                  |          |                                                |   clinova_runtime=w/clinova_case_owner+|   to: clinova_runtime                                                              +
+            |                                  |          |                                                | pending_created_at:                   +| cases_update (w):                                                                  +
+            |                                  |          |                                                |   clinova_runtime=w/clinova_case_owner+|   (u): (actor_key = NULLIF(current_setting('clinova.actor'::text, true), ''::text))+
+            |                                  |          |                                                | resolutions:                          +|   (c): (actor_key = NULLIF(current_setting('clinova.actor'::text, true), ''::text))+
+            |                                  |          |                                                |   clinova_runtime=w/clinova_case_owner+|   to: clinova_runtime
+            |                                  |          |                                                | reconciled_revision:                  +|
+            |                                  |          |                                                |   clinova_runtime=w/clinova_case_owner+|
+            |                                  |          |                                                | product:                              +|
+            |                                  |          |                                                |   clinova_runtime=w/clinova_case_owner+|
+            |                                  |          |                                                | extraction_snapshot:                  +|
+            |                                  |          |                                                |   clinova_runtime=w/clinova_case_owner+|
+            |                                  |          |                                                | extraction_log_revision:              +|
+            |                                  |          |                                                |   clinova_runtime=w/clinova_case_owner+|
+            |                                  |          |                                                | updated_at:                           +|
+            |                                  |          |                                                |   clinova_runtime=w/clinova_case_owner |
+ case_store | denial_counters                  | table    | clinova_case_owner=arwdDxtm/clinova_case_owner+| denials:                              +| denial_counters_owner:                                                             +
+            |                                  |          | clinova_runtime=ar/clinova_case_owner          |   clinova_runtime=w/clinova_case_owner |   (u): true                                                                        +
+            |                                  |          |                                                |                                        |   (c): true                                                                        +
+            |                                  |          |                                                |                                        |   to: clinova_case_owner                                                           +
+            |                                  |          |                                                |                                        | denial_insert (a):                                                                 +
+            |                                  |          |                                                |                                        |   (c): (actor_key = NULLIF(current_setting('clinova.actor'::text, true), ''::text))+
+            |                                  |          |                                                |                                        |   to: clinova_runtime                                                              +
+            |                                  |          |                                                |                                        | denial_select (r):                                                                 +
+            |                                  |          |                                                |                                        |   (u): (actor_key = NULLIF(current_setting('clinova.actor'::text, true), ''::text))+
+            |                                  |          |                                                |                                        |   to: clinova_runtime                                                              +
+            |                                  |          |                                                |                                        | denial_update (w):                                                                 +
+            |                                  |          |                                                |                                        |   (u): (actor_key = NULLIF(current_setting('clinova.actor'::text, true), ''::text))+
+            |                                  |          |                                                |                                        |   (c): (actor_key = NULLIF(current_setting('clinova.actor'::text, true), ''::text))+
+            |                                  |          |                                                |                                        |   to: clinova_runtime
+ case_store | retention_runs                   | table    | clinova_case_owner=arwdDxtm/clinova_case_owner |                                        | retention_runs_owner:                                                              +
+            |                                  |          |                                                |                                        |   (u): true                                                                        +
+            |                                  |          |                                                |                                        |   (c): true                                                                        +
+            |                                  |          |                                                |                                        |   to: clinova_case_owner
+ case_store | retention_runs_run_id_seq        | sequence | clinova_case_owner=rwU/clinova_case_owner      |                                        |
+(9 rows)
+
+
+== Function: \df+ ==
+                                                                                                                                                                              List of functions
+   Schema   |     Name      |                                                              Result data type                                                               |        Argument data types        | Type | Volatility | Parallel |       Owner        | Security | Leakproof? |            Access privileges            | Language | Internal name | Description
+------------+---------------+---------------------------------------------------------------------------------------------------------------------------------------------+-----------------------------------+------+------------+----------+--------------------+----------+------------+-----------------------------------------+----------+---------------+-------------
+ case_store | purge_expired | TABLE(deleted_cases integer, deleted_messages integer, deleted_events integer, deleted_audit_rows integer, deleted_denial_counters integer) | p_cutoff timestamp with time zone | func | volatile   | unsafe   | clinova_case_owner | definer  | no         | clinova_case_owner=X/clinova_case_owner+| plpgsql  |               |
+            |               |                                                                                                                                             |                                   |      |            |          |                    |          |            | clinova_purge=X/clinova_case_owner      |          |               |
+(1 row)
+
+
+== Schema: \dn+ ==
+                                     List of schemas
+    Name    |       Owner        |            Access privileges             | Description
+------------+--------------------+------------------------------------------+-------------
+ case_store | clinova_case_owner | clinova_case_owner=UC/clinova_case_owner+|
+            |                    | clinova_runtime=U/clinova_case_owner    +|
+            |                    | clinova_purge=U/clinova_case_owner       |
+(1 row)
+
+
+== Roles ==
+      rolname       | rolcanlogin | rolinherit | rolsuper | rolbypassrls | rolcreaterole | rolcreatedb | rolreplication
+--------------------+-------------+------------+----------+--------------+---------------+-------------+----------------
+ clinova_case_owner | f           | f          | f        | f            | f             | f           | f
+ clinova_purge      | f           | f          | f        | f            | f             | f           | f
+ clinova_runtime    | t           | f          | f        | f            | f             | f           | f
+(3 rows)
+
+
+== Role membership (g2_operator is a test login) ==
+    roleid     |   member    | inherit_option | set_option
+---------------+-------------+----------------+------------
+ clinova_purge | g2_operator | f              | t
+(1 row)
+
+
+== Row security ==
+     relname     |      relowner      | relrowsecurity | relforcerowsecurity
+-----------------+--------------------+----------------+---------------------
+ case_audit      | clinova_case_owner | t              | t
+ case_events     | clinova_case_owner | t              | t
+ case_messages   | clinova_case_owner | t              | t
+ cases           | clinova_case_owner | t              | t
+ denial_counters | clinova_case_owner | t              | t
+ retention_runs  | clinova_case_owner | t              | t
+(6 rows)
+
