@@ -171,6 +171,7 @@ Silent edits are not permitted, including "just a comment" — H2 is exactly a c
 | 2026-12-29 | **G3 accepted** with the gaps listed in `docs/project/G3_REPORT.md`, without independent review. **Option A chosen** for the design defect: refuse the 21st case without a receipt. The design stays unchanged until a revision is signed. G4 is not authorized | Operator, in writing, recorded by author |
 | 2026-12-29 | **Revision 9 and matrix 4 approved, and G1 closed against them.** They correct the refusal of the 21st case; no table, grant or policy changes, so the G2 and G3 acceptances stand. G4 is not authorized. Hash checking was not stated | Operator, in writing (no name given in that message), recorded by author |
 | 2026-12-29 | Signed confirmation of the entry above: revision 9 (`758cc7dc…`) and matrix 4 (`8bdeb296…`) approved, G1 closed against them, G2 and G3 acceptances stay valid. Signed "Omar" | Operator, in writing |
+| 2027-01-01 | **Local n8n preflight accepted and G4 authorized**, as written in design revision 9. Nothing is to be published. G5 to G8 are not authorized. Local n8n is the test target ([decision](../decisions/2027-01-01-local-n8n.md)) | Operator, in writing (no name given in that message), recorded by author |
 
 ## 9. Gate status
 
@@ -179,7 +180,7 @@ Silent edits are not permitted, including "just a comment" — H2 is exactly a c
 | G1 Design freeze | **Closed** 2026-12-29 for revision 9 and matrix 4 | Signed closure in §8. The 2026-11-10 closure (`phase-1.5-stage2-od3-decision.md` §6) covered revision 7 and matrix 2 only |
 | G2 Schema, roles and policies | **Accepted** 2026-12-29 by the operator. See `docs/project/G2_REPORT.md` | Requires a separate throwaway PostgreSQL 18 server; produces the forward-only migration and its privilege-negative evidence |
 | G3 Verification harness | **Accepted** 2026-12-29 by the operator, with its listed gaps | `docs/project/G3_REPORT.md`; 56 of 86 test IDs pass, 3 known gaps, 27 need later code |
-| G4 Ingress v2 | Not authorized | OD-3 grammar is now fixed: `confirm <revision> <kind>` |
+| G4 Ingress v2 | **Authorized** 2027-01-01, not yet built. Nothing is to be published | OD-3 grammar is now fixed: `confirm <revision> <kind>` |
 | G5 Repository | Not authorized | Follows G3 |
 | G6 Readiness replacement | Not authorized | Must reproduce the old policy failing |
 | G7 HTTP envelope | Not authorized | Tokenless `confirmation_required`; reject a token if present |

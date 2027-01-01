@@ -1,6 +1,6 @@
 # What I need from you
 
-**2026-12-29.** Fill in the blanks, or reply in chat. **Never send a password, token, key or connection string.** Synthetic data only.
+**2026-12-29, updated 2027-01-01.** Fill in the blanks, or reply in chat. **Never send a password, token, key or connection string.** Synthetic data only.
 
 This list authorizes nothing. Details are in the [revision 8 draft](../designs/phase-1.5-stage2-revision8-DRAFT.md).
 
@@ -8,7 +8,7 @@ This list authorizes nothing. Details are in the [revision 8 draft](../designs/p
 |---|---|---|
 | A | ~~14 answers on the draft~~ **Received 2026-12-29; the draft is updated** | Nothing |
 | B | ~~Your two signatures~~ **Both received 2026-12-29.** G2 accepted the same day ([report](G2_REPORT.md)). G3 accepted and option A chosen the same day ([report](G3_REPORT.md)). Design revision 9 approved. **Nothing left to sign until G4** | Nothing |
-| C | Three test results | OPS-08: Phase 4. AUTH-11: evidence for version 18. INT-12: G4 |
+| C | Test results. ~~OPS-08~~ **done 2026-12-29**, ~~INT-12~~ **done 2027-01-01, on local n8n** | AUTH-11: evidence for version 18 |
 | D | An independent reviewer | Any claim of independent review |
 
 ## A. Answers on the draft
@@ -66,10 +66,12 @@ Follow the [local setup guide](../local-postgresql.md).
 
 | Step | Send me | Result |
 |---|---|---|
-| Version: run `show server_version;` | The number | ____ |
-| Setup (guide step 2) | PASS or FAIL | ____ |
-| `db/local/verify.sql` (guide step 5) | `PASS: Clinova access checks`, or the `ERROR` line | ____ |
-| `npm run test:postgres` (guide step 6) | The `pass` and `fail` counts | ____ |
+| Version: run `show server_version;` | The number | 18.6 |
+| Setup (guide step 2) | PASS or FAIL | PASS |
+| `db/local/verify.sql` (guide step 5) | `PASS: Clinova access checks`, or the `ERROR` line | `PASS: Clinova access checks` |
+| `npm run test:postgres` (guide step 6) | The `pass` and `fail` counts | 1 passed, 0 failed |
+
+Run by the assistant on 2026-12-29, on your server, with your permission.
 
 ### AUTH-11: the November refusal tests, on PostgreSQL 18
 
@@ -86,18 +88,22 @@ These change permissions or stop the server. **Use a throwaway server, not `clin
 
 Also send the total, the exit code and the server version.
 
-### INT-12: n8n Cloud failures
+### INT-12: n8n failures (local)
 
-Publishing a workflow or opening a tunnel is your decision each time. Close the tunnel afterwards.
+On local n8n since the [2027-01-01 decision](../decisions/2027-01-01-local-n8n.md). Publishing a workflow or opening a tunnel is your decision each time. Close the tunnel afterwards.
 
 | Case | Must happen | Result |
 |---|---|---|
-| Normal command | Expected reply in Telegram | ____ |
-| Wrong signing key in n8n | API refuses it. Reply says "Service unavailable" | ____ |
-| API stopped | Same "Service unavailable" reply, no automatic retry | ____ |
-| Same update sent twice | Not applied twice | ____ |
+| Normal command | Expected reply in Telegram | Reported by you 2027-01-01: case created, one value staged, `check` answered. Draft workflow, not published |
+| Wrong signing key in n8n | API refuses it. Reply says "Service unavailable" | Pass, 2027-01-01. n8n run 550 used another key and the API answered `service_unavailable`; run 552, with the real key again, created a case. Telegram reply text not pasted |
+| API stopped | Same "Service unavailable" reply, no automatic retry | Pass, 2027-01-01. Run 556: connection refused, one attempt, reply sent. Run 557, after restart, created a case |
+| Same update sent twice | Not applied twice | Pass, 2027-01-01. Run 554 created a case; run 555 sent the same signed request again and the API answered `service_unavailable` |
 
-Also send the date and which workflow version was live. Do not send screenshots that show tokens, IDs or headers.
+**All four done on 2027-01-01**, in the n8n editor, with the workflow unpublished. The run results were read from n8n's own data.
+
+**Signing failure:** pass, 2027-01-01. In a temporary n8n 2.50.21 container, the same signing node with a missing credential stopped the workflow before the API step; with a working key it continued.
+
+Do not send screenshots that show tokens, IDs or headers.
 
 ## D. Independent reviewer
 
